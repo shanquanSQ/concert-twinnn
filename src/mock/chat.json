@@ -1,0 +1,21 @@
+[
+  [
+    { "from": "them", "body": "ok our taste overlap is a little scary" },
+    { "from": "me", "body": "right?? you going to {concert} too?" },
+    { "from": "them", "body": "wouldn't miss it. {artist} live is a whole different thing" },
+    { "from": "me", "body": "meet by the merch stand before doors?" },
+    { "from": "them", "body": "deal. I'll be the one already humming the opener" }
+  ],
+  [
+    { "from": "me", "body": "hey, the app says we're audio twins" },
+    { "from": "them", "body": "saw that. what's your favourite {artist} track?" },
+    { "from": "me", "body": "too hard. top three, ask me at {concert}" },
+    { "from": "them", "body": "holding you to that" }
+  ],
+  [
+    { "from": "them", "body": "apparently I'm your audio opposite" },
+    { "from": "me", "body": "so what are you doing at {concert}? 😄" },
+    { "from": "them", "body": "plus-one duty. convince me about {artist}" },
+    { "from": "me", "body": "challenge accepted. send me your least favourite song first" }
+  ]
+]

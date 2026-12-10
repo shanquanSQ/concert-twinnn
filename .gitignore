@@ -8,3 +8,4 @@ dist/
 .next/
 references/
 supabase/.temp/
+.wrangler/

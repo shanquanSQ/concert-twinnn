@@ -1,0 +1,37 @@
+[
+  {
+    "slug": "oma",
+    "artist": "OMA",
+    "venue": "Velvet Yard",
+    "city": "Singapore",
+    "starts_at": "2027-01-16T20:00:00+08:00"
+  },
+  {
+    "slug": "olivia-dean",
+    "artist": "Olivia Dean",
+    "venue": "Harbour Hall",
+    "city": "Singapore",
+    "starts_at": "2027-01-30T20:00:00+08:00"
+  },
+  {
+    "slug": "dijon",
+    "artist": "Dijon",
+    "venue": "The Glasshouse",
+    "city": "Singapore",
+    "starts_at": "2027-02-13T20:30:00+08:00"
+  },
+  {
+    "slug": "tame-impala",
+    "artist": "Tame Impala",
+    "venue": "Kallang Dome",
+    "city": "Singapore",
+    "starts_at": "2027-03-06T20:00:00+08:00"
+  },
+  {
+    "slug": "the-smashing-pumpkins",
+    "artist": "The Smashing Pumpkins",
+    "venue": "Neon Foundry",
+    "city": "Singapore",
+    "starts_at": "2027-03-27T19:30:00+08:00"
+  }
+]
