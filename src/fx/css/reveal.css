@@ -1,0 +1,6 @@
+.fx-flip { perspective: 900px; }
+.fx-flip__inner { display: grid; transform-style: preserve-3d; }
+.fx-flip__face { grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: inherit; overflow: hidden; }
+.fx-flip__face--profile { transform: rotateY(0deg); }
+.fx-flip__face--cover { transform: rotateY(180deg); visibility: hidden; }
+
