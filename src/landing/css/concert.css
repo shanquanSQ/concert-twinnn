@@ -1,15 +1,100 @@
-/* Concert cards */
-.lp-concert {
+/* Side B: album grid of generated covers, 5 across on desktop, 2 on mobile. */
+
+.lp-shows {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem 1rem;
+}
+@media (min-width: 640px) {
+  .lp-shows {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .lp-shows {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.lp-show {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
   cursor: pointer;
-  padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--lp-border);
-  background: var(--lp-surface-2);
 }
-.lp-concert:hover {
-  border-color: var(--lp-border-strong);
+.lp-show:focus-visible {
+  outline: none;
 }
-.lp-concert[data-selected] {
-  border-color: color-mix(in srgb, var(--lp-accent) 55%, var(--lp-border));
-  background: color-mix(in srgb, var(--lp-accent) 6%, var(--lp-surface-2));
+.lp-show:focus-visible .lp-show__art {
+  outline: 2px solid var(--color-fg);
+  outline-offset: 2px;
+}
+.lp-show__frame {
+  position: relative;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+/* The hard offset block: fx slides it out on hover (MX-03); selection holds it via the frame's shadow. */
+.lp-show__offset {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: var(--color-line-strong);
+}
+.lp-show__art {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: var(--color-surface-2);
+}
+.lp-show[data-selected] .lp-show__art {
+  outline: 3px solid var(--color-accent);
+  outline-offset: -3px;
+  box-shadow: var(--offset) var(--offset) 0 var(--color-accent);
+}
+.lp-show__cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.lp-show__art::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(180deg, transparent, rgb(10 9 11 / 0.88));
+  pointer-events: none;
+}
+.lp-show__date {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  padding: 3px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  line-height: 1.3;
+  letter-spacing: 0.06em;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+.lp-show__fit {
+  position: absolute;
+  top: 8px;
+  right: 6px;
+  z-index: 1;
+}
+.lp-show__name {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 6px;
+  z-index: 1;
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: clamp(1.1rem, 2vw, 1.6rem);
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--color-fg);
 }

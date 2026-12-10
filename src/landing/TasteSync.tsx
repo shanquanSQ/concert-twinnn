@@ -36,7 +36,7 @@ export function TasteSync({ onRepeat, onProfileChanged }: Props) {
             data-fx="press"
             aria-pressed={a === onRepeat}
             disabled={busy}
-            className="rounded-md"
+            className="lp-chip-btn"
             onClick={() => sync(a === onRepeat ? null : a)}
           >
             <Chip active={a === onRepeat}>{a}</Chip>

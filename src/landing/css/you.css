@@ -1,16 +1,144 @@
-/* Persona switcher */
+/* Side A: persona sleeve, tracklist and taste EQ (12-col band: 4 / 4 / 4, stacked under 1024 px). */
+
+.lp-you {
+  display: grid;
+  gap: 2rem;
+}
+@media (min-width: 1024px) {
+  .lp-you {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+  .lp-you__col {
+    grid-column: span 4;
+  }
+}
+.lp-you__col {
+  display: grid;
+  align-content: start;
+  gap: 1.25rem;
+  min-width: 0;
+}
+
+.lp-you__sleeve {
+  position: relative;
+  display: block;
+  width: 160px;
+  height: 160px;
+  box-shadow: var(--offset) var(--offset) 0 var(--color-line-strong);
+}
+.lp-you__upload-tag {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 2px 6px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+.lp-you__name {
+  overflow-wrap: anywhere;
+  font-family: var(--font-display);
+  font-size: 2.25rem;
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* Persona switcher: slanted tabs (radio semantics live in the markup). */
+.lp-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.375rem;
+}
 .lp-switch {
-  padding: 0.25rem 0.625rem;
-  border-radius: 6px;
-  border: 1px solid var(--lp-border);
-  font-size: 13px;
-  color: var(--lp-muted);
+  position: relative;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.lp-switch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-line-strong);
+  transform: skewX(var(--slant));
 }
 .lp-switch:hover {
-  color: var(--lp-text);
+  color: var(--color-fg);
 }
 .lp-switch[data-selected] {
-  border-color: var(--lp-border-strong);
-  color: var(--lp-text);
-  background: var(--lp-surface-2);
+  color: var(--color-accent-fg);
+}
+.lp-switch[data-selected]::before {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+}
+
+/* Tracklist: number, name, hairline, rank bar 5..1 */
+.lp-tracklist {
+  display: grid;
+}
+.lp-track-row {
+  display: grid;
+  grid-template-columns: 2.25ch minmax(0, auto) minmax(1rem, 1fr) 2.5rem;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.45rem;
+  border-bottom: 1px solid var(--color-line);
+  font-size: 14px;
+}
+.lp-track-row__n {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-faint);
+}
+.lp-track-row__rule {
+  height: 0;
+  border-top: 1px dotted var(--color-line-strong);
+}
+.lp-track-row__rank {
+  height: 4px;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--r));
+  background: var(--color-accent);
+}
+
+/* Taste EQ: signed bars, positive in signal, negative in wild. */
+.lp-eq {
+  display: grid;
+  gap: 1.25rem;
+}
+.lp-eq__group {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-faint);
+}
+.lp-eq__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr) 3ch;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 13px;
+}
+.lp-track.lp-eq__track {
+  height: 8px;
+  border-radius: 0;
+  background: var(--color-surface-2);
+}
+.lp-eq__track > .fx-bar[data-neg] {
+  background: var(--lp-wild);
+}
+
+.lp-chip-btn {
+  border-radius: 0;
 }

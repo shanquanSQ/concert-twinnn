@@ -1,7 +1,8 @@
 import type { MouseEvent } from 'react'
 import type { Concert } from '@/lib/types'
-import { Button, Input, Skeleton } from '@/ui'
-import { formatDate, matchesQuery } from './format'
+import { stamp } from '@/fx'
+import { Button, Cover, Input, Skeleton, Sticker } from '@/ui'
+import { matchesQuery } from './format'
 
 type Props = {
   concerts: Concert[] | null
@@ -16,60 +17,83 @@ type Props = {
   onLeave?: (e: MouseEvent<HTMLButtonElement>) => void
 }
 
+const dayFmt = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', timeZone: 'Asia/Singapore' })
+const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Singapore' })
+
 export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, going, onGo, onLeave }: Props) {
   const shown = concerts?.filter((c) => matchesQuery(c, query)) ?? []
 
+  const pick = (el: HTMLElement, slug: string) => {
+    if (slug !== selected) {
+      const art = el.querySelector<HTMLElement>('.lp-show__art')
+      if (art) stamp(art)
+    }
+    onSelect(slug)
+  }
+
   return (
-    <div className="grid gap-4">
-      <label className="grid gap-1.5">
+    <div className="grid gap-5">
+      <label className="grid max-w-md gap-1.5">
         <span className="lp-label">Where are you going?</span>
         <Input value={query} onChange={(e) => onQuery(e.target.value)} placeholder="Artist, venue or city" />
       </label>
 
       {!concerts && (
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5" aria-busy="true">
+        <div className="lp-shows" aria-busy="true">
           {[0, 1, 2, 3, 4].map((i) => (
-            <Skeleton key={i} className="h-[104px] w-full" />
+            <Skeleton key={i} className="aspect-square w-full" />
           ))}
         </div>
       )}
 
-      {concerts && shown.length === 0 && (
-        <p className="text-sm text-muted">No concerts match "{query}".</p>
-      )}
+      {concerts && shown.length === 0 && <p className="text-sm text-muted">No concerts match "{query}".</p>}
 
       {shown.length > 0 && (
-        <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5" role="listbox" aria-label="Concerts">
-          {shown.map((c) => (
-            <li
-              key={c.slug}
-              role="option"
-              aria-selected={c.slug === selected}
-              tabIndex={0}
-              data-fx="press lift"
-              data-selected={c.slug === selected ? '' : undefined}
-              className="lp-concert transition-colors"
-              onClick={() => onSelect(c.slug)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault()
-                  onSelect(c.slug)
-                }
-              }}
-            >
-              <span className="block truncate font-semibold">{c.artistName}</span>
-              <span className="block truncate text-xs text-muted">
-                {c.venue}, {c.city}
-              </span>
-              <span className="block text-xs text-muted">{formatDate(c.startsAt)}</span>
-              <span className="mt-2 flex items-center justify-between text-xs">
-                <span>
-                  {c.attendeeCount} going{going.includes(c.slug) && <span className="font-semibold text-accent"> · Going</span>}
+        <ul className="lp-shows" role="listbox" aria-label="Concerts">
+          {shown.map((c) => {
+            const at = new Date(c.startsAt)
+            return (
+              <li
+                key={c.slug}
+                role="option"
+                aria-selected={c.slug === selected}
+                tabIndex={0}
+                data-fx="press lift"
+                data-fx-item
+                data-selected={c.slug === selected ? '' : undefined}
+                className="lp-show"
+                onClick={(e) => pick(e.currentTarget, c.slug)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    pick(e.currentTarget, c.slug)
+                  }
+                }}
+              >
+                <span className="lp-show__frame">
+                  <i data-fx-part="offset" className="lp-show__offset" aria-hidden />
+                  <span className="lp-show__art">
+                    <Cover seed={c.slug} className="lp-show__cover" />
+                    <span className="lp-show__date">
+                      {dayFmt.format(at).toUpperCase()}
+                      <br />
+                      {timeFmt.format(at)}
+                    </span>
+                    <span data-fx-part="sticker" className="lp-show__fit">
+                      <Sticker>{c.fitPct}% FIT</Sticker>
+                    </span>
+                    <span className="lp-show__name">{c.artistName}</span>
+                  </span>
                 </span>
-                <span className="font-semibold tabular-nums">{c.fitPct}% fit</span>
-              </span>
-            </li>
-          ))}
+                <span className="lp-label block truncate">
+                  {c.venue}, {c.city}
+                </span>
+                <span className="lp-label block">
+                  {c.attendeeCount} going{going.includes(c.slug) && <span className="text-accent"> · Going</span>}
+                </span>
+              </li>
+            )
+          })}
         </ul>
       )}
 
