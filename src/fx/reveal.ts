@@ -2,8 +2,10 @@ import './css/reveal.css'
 import { gsap, isReduced } from './gsap'
 import { countTo } from './count'
 import { flat, readV } from './bars'
+import { clearEls, part } from './kit'
 import { pop } from './micro'
-import { D, E, S } from './tokens'
+import { flash, popSticker } from './moves'
+import { D, E, S, SLANT } from './tokens'
 
 export type RevealMode = 'full' | 'short' | 'none'
 export type RevealOpts = { key: string; mode?: RevealMode; onDone?: () => void }
@@ -18,13 +20,15 @@ export function resetRevealed(key?: string): void {
 
 export function revealSchedule(nTwins: number, hasOpposite: boolean):
   { rows: number[]; wild: number | null; flip: number | null; settle: number; total: number } {
+  // MX-08: rows #n..#2 cut in 0.14 apart from 0.12, #1 slams after a beat, the wildcard lands 0.53 later and flips
+  // 0.2 after that; `settle` is when the profile panel is uncovered, 0.3 before the end.
   const n = Math.max(0, nTwins)
-  const rows = Array.from({ length: n }, (_, i) => round(0.25 + i * S.hero + (i === n - 1 && n > 1 ? 0.12 : 0)))
+  const rows = Array.from({ length: n }, (_, i) => round(0.12 + i * 0.14 + (i === n - 1 && n > 1 ? 0.24 : 0)))
   const top = n ? rows[n - 1] : 0
-  const wild = hasOpposite ? round(top + 0.9) : null
-  const flip = wild === null ? null : round(wild + 0.35)
-  const settle = round(flip === null ? top + 0.7 : flip + 0.75)
-  return { rows, wild, flip, settle, total: round(settle + 0.6) }
+  const wild = hasOpposite ? round(top + 0.53) : null
+  const flip = wild === null ? null : round(wild + 0.2)
+  const settle = round(flip === null ? top + 0.6 : flip + 0.35)
+  return { rows, wild, flip, settle, total: round(settle + 0.3) }
 }
 
 const round = (n: number) => Math.round(n * 1000) / 1000
@@ -45,6 +49,9 @@ export function flipCard(flipInner: HTMLElement, opts: { duration?: number } = {
     tl.fromTo(cover, { autoAlpha: 1 }, { autoAlpha: 1, duration: duration / 2, ease: E.none }, 0)
     tl.set(cover, { autoAlpha: 0 }, duration / 2)
   }
+  // MX-09: the card's flash layer fires once in the wild colour as it turns edge-on.
+  const card = flipInner.closest<HTMLElement>('[data-fx-match]') ?? flipInner.parentElement
+  if (card && part(card, 'flash')) tl.add(flash(card, 'wild'), duration / 2 - 0.05)
   return tl
 }
 
@@ -67,14 +74,16 @@ export function unlockProfile(row: HTMLElement): gsap.core.Timeline {
 
 type Running = { tl: gsap.core.Timeline; stop: () => void }
 const running = new WeakMap<HTMLElement, Running>()
-const CLEAR = 'transform,opacity,visibility'
+
+// The landing slam shared by MX-02 items and short mode.
+const SLAM_FROM = { autoAlpha: 0, y: 28, rotation: -2.5, scale: 1.04 }
+const SLAM_TO = { autoAlpha: 1, y: 0, rotation: 0, scale: 1, duration: D.slam, ease: E.slam }
 
 export function revealMatches(container: HTMLElement, opts: RevealOpts): gsap.core.Timeline {
   const { key, onDone } = opts
   running.get(container)?.stop()
 
   const q = <T extends HTMLElement = HTMLElement>(sel: string) => container.querySelector<T>(sel)
-  const rail = q('[data-fx-part="rail"]')
   const head = q('[data-fx-part="rail-head"]')
   const panel = q('[data-fx-part="panel"]')
   const wildLabel = q('[data-fx-part="wild-label"]')
@@ -95,8 +104,8 @@ export function revealMatches(container: HTMLElement, opts: RevealOpts): gsap.co
   const clear = () => {
     done = true
     removeSkip()
-    gsap.set(Array.from(touched), { clearProps: CLEAR })
-    touched.forEach((el) => (el as HTMLElement).style?.removeProperty('will-change'))
+    clearEls(touched)
+    touched.forEach((el) => el.removeAttribute('data-fx-tone'))
   }
   const finish = () => {
     if (done) return
@@ -132,12 +141,14 @@ export function revealMatches(container: HTMLElement, opts: RevealOpts): gsap.co
     tl.fromTo(container, { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: D.slow, ease: E.out })
   } else if (mode === 'short') {
     pcts.forEach((el) => writeFinal(el))
+    // 0.45 s: one staggered slam with the final numbers already written.
     const domTwins = [...twins].reverse()
     const items = at([head, ...domTwins, wildLabel, opposite])
-    if (items.length) tl.fromTo(items, { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: D.base, ease: E.out, stagger: S.tight }, 0)
+    const each = items.length > 1 ? Math.min(S.slam, (0.45 - D.slam) / (items.length - 1)) : 0
+    if (items.length) tl.fromTo(items, SLAM_FROM, { ...SLAM_TO, stagger: each }, 0)
     const meters = at(Array.from(container.querySelectorAll<HTMLElement>('[data-fx-part="meter"]')))
-    meters.forEach((m) => tl.fromTo(m, flat(0), { scaleX: readV(m), duration: 0.4, ease: E.out }, 0))
-    if (panel) tl.fromTo(at([panel]), { autoAlpha: 0 }, { autoAlpha: 1, duration: D.base, ease: E.out }, 0.1)
+    meters.forEach((m) => tl.fromTo(m, flat(0), { scaleX: readV(m), duration: 0.4, ease: E.out }, 0.05))
+    if (panel) tl.fromTo(at([panel]), { autoAlpha: 0 }, { autoAlpha: 1, duration: D.base, ease: E.out }, 0.2)
   } else {
     buildFull()
   }
@@ -146,54 +157,70 @@ export function revealMatches(container: HTMLElement, opts: RevealOpts): gsap.co
     const sch = revealSchedule(twins.length, !!opposite)
     const n = twins.length
 
-    // Centre-stage without Flip: the rail sits in its final cell; one layout read, then one x tween home.
-    if (rail) {
-      const c = container.getBoundingClientRect()
-      const r = rail.getBoundingClientRect()
-      const dx = Math.round(c.left + (c.width - r.width) / 2 - r.left)
-      if (Math.abs(dx) > 2) {
-        tl.fromTo(at([rail]), { x: dx, willChange: 'transform' }, { x: 0, duration: 0.55, ease: E.inOut }, sch.settle)
-      }
+    if (head) {
+      const slab = part(head, 'slab')
+      const heading = part(head, 'heading') ?? head.querySelector<HTMLElement>('h2, h3') ?? head
+      if (slab) tl.fromTo(at([slab]), { scaleX: 0, transformOrigin: '0% 50%' }, { scaleX: 1, duration: 0.18, ease: E.snap }, 0)
+      tl.fromTo(at([heading]), { autoAlpha: 0, x: -16 }, { autoAlpha: 1, x: 0, duration: 0.18, ease: E.cut }, 0)
     }
-    if (head) tl.fromTo(at([head]), { autoAlpha: 0, y: 8 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: E.out }, 0)
 
     twins.forEach((row, i) => {
       const t = sch.rows[i]
       const top = i === n - 1
-      const countDur = top ? 0.9 : D.count
-      tl.fromTo(at([row]), { autoAlpha: 0, y: top ? 24 : 16 },
-        { autoAlpha: 1, y: 0, duration: top ? 0.5 : D.slow, ease: top ? E.expo : E.out }, t)
-      const pct = row.querySelector<HTMLElement>('[data-fx-part="pct"]')
-      if (pct) tl.add(countTo(pct, target(pct), { duration: countDur }), t + 0.06)
-      const meter = row.querySelector<HTMLElement>('[data-fx-part="meter"]')
-      if (meter) tl.fromTo(at([meter]), flat(0), { scaleX: readV(meter), duration: countDur, ease: E.out }, t + 0.06)
-      if (row.querySelector('[data-fx-part="redact"]')) tl.add(track(unlockProfile(row)), t + 0.14)
+      const countDur = top ? 0.7 : 0.5
+      const rank = part(row, 'rank')
       if (top) {
-        const glow = row.querySelector<HTMLElement>('[data-fx-part="glow"]')
+        tl.fromTo(at([row]), { autoAlpha: 0, scale: 1.12, y: -10 }, { autoAlpha: 1, scale: 1, y: 0, duration: D.slam, ease: E.slam }, t)
+        tl.add(track(flash(row, 'twin')), t + 0.06)
+        tl.to(row, { keyframes: [3, -3, 3, -3, 0].map((x) => ({ x, duration: 0.024 })), ease: E.none }, t + 0.1)
+        const sticker = part(row, 'sticker')
+        if (sticker) popSticker(tl, at([sticker])[0], t + 0.12)
+      } else {
+        tl.fromTo(at([row]), { autoAlpha: 0, x: 64, skewX: SLANT }, { autoAlpha: 1, x: 0, skewX: 0, duration: 0.26, ease: E.cut }, t)
+      }
+      if (rank) tl.fromTo(at([rank]), { scale: 1.8 }, { scale: 1, duration: D.slam, ease: E.slam }, t + 0.02)
+      const pct = part(row, 'pct')
+      if (pct) tl.add(countTo(pct, target(pct), { duration: countDur }), t + 0.06)
+      const meter = part(row, 'meter')
+      if (meter) tl.fromTo(at([meter]), flat(0), { scaleX: readV(meter), duration: top ? countDur : 0.4, ease: E.out }, t + 0.06)
+      if (part(row, 'redact')) tl.add(track(unlockProfile(row)), t + 0.14)
+      if (top) {
+        const glow = part(row, 'glow')
         if (glow) {
           const rest = parseFloat(getComputedStyle(glow).opacity) || 0
           tl.fromTo(at([glow]), { opacity: 0 }, { opacity: 1, duration: 0.3, ease: E.out }, t)
-          tl.to(glow, { opacity: rest, duration: 0.6, ease: E.inOut }, t + 0.3)
+          tl.to(glow, { opacity: rest, duration: 0.5, ease: E.inOut }, t + 0.3)
         }
         if (pct) tl.add(track(pop(pct)), t + 0.06 + countDur)
       }
     })
 
     if (opposite && sch.wild !== null && sch.flip !== null) {
-      if (wildLabel) tl.fromTo(at([wildLabel]), { autoAlpha: 0 }, { autoAlpha: 1, duration: D.base, ease: E.out }, sch.wild)
-      tl.fromTo(at([opposite]), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: E.out }, sch.wild)
-      const inner = opposite.querySelector<HTMLElement>('[data-fx-part="flip"]')
+      if (wildLabel) {
+        tl.fromTo(at([wildLabel]), { autoAlpha: 0, x: -16, skewX: SLANT }, { autoAlpha: 1, x: 0, skewX: 0, duration: D.cut, ease: E.cut }, sch.wild)
+      }
+      tl.fromTo(at([opposite]), { autoAlpha: 0, y: 20, rotation: 3 }, { autoAlpha: 1, y: 0, rotation: 0, duration: D.slam, ease: E.slam }, sch.wild)
+      const inner = part(opposite, 'flip')
       if (inner) tl.add(track(flipCard(inner, { duration: D.hero })), sch.flip)
+      else tl.add(track(flash(opposite, 'wild')), sch.flip + D.hero / 2 - 0.05)
       const mid = sch.flip + D.hero / 2
-      const pct = opposite.querySelector<HTMLElement>('[data-fx-part="pct"]')
+      const pct = part(opposite, 'pct')
       // The audio opposite's percent plummets from 100 as the card turns edge-on.
-      if (pct) tl.add(countTo(pct, target(pct), { from: 100, duration: 0.55 }), mid)
-      const meter = opposite.querySelector<HTMLElement>('[data-fx-part="meter"]')
-      if (meter) tl.fromTo(at([meter]), flat(1), { scaleX: readV(meter), duration: 0.55, ease: E.out }, mid)
-      if (opposite.querySelector('[data-fx-part="redact"]')) tl.add(track(unlockProfile(opposite)), mid)
+      if (pct) tl.add(countTo(pct, target(pct), { from: 100, duration: 0.45 }), mid)
+      const meter = part(opposite, 'meter')
+      if (meter) tl.fromTo(at([meter]), flat(1), { scaleX: readV(meter), duration: 0.45, ease: E.out }, mid)
+      // Unlocks behind the cover from the start of the flip, so it is done by the panel's 0.3 s.
+      if (part(opposite, 'redact')) tl.add(track(unlockProfile(opposite)), sch.flip)
     }
 
-    if (panel) tl.fromTo(at([panel]), { autoAlpha: 0, x: 32 }, { autoAlpha: 1, x: 0, duration: 0.45, ease: E.out }, sch.settle + 0.15)
+    if (panel) {
+      const cover = part(panel, 'cover-slab')
+      if (cover) {
+        tl.fromTo(at([cover]), { autoAlpha: 1, scaleX: 1, transformOrigin: '100% 50%' }, { scaleX: 0, duration: 0.3, ease: E.snap }, sch.settle)
+      } else {
+        tl.fromTo(at([panel]), { autoAlpha: 0, x: 32 }, { autoAlpha: 1, x: 0, duration: 0.3, ease: E.out }, sch.settle)
+      }
+    }
     tl.set({}, {}, sch.total)
   }
 

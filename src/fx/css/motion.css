@@ -1,0 +1,32 @@
+/* fx-owned motion styles: the flash layer, the cut-in band and the idle loops (MX-06, MX-08, MX-09, MX-10). */
+
+/* Flash layer: a pre-rendered solid child, hidden at rest; fx steps data-fx-tone and toggles visibility. */
+[data-fx-part="flash"] { position: absolute; inset: 0; pointer-events: none; opacity: 0; visibility: hidden; border-radius: inherit; }
+[data-fx-part="flash"][data-fx-tone="bone"] { background: var(--color-fg, #f2ecdf); }
+[data-fx-part="flash"][data-fx-tone="twin"] { background: var(--color-accent, #ff6a1f); }
+[data-fx-part="flash"][data-fx-tone="wild"] { background: var(--color-wild, #8f6bff); }
+
+/* Cut-in band: fixed, never blocks input; the slant is the individual `rotate` property, so fx tweening transform (xPercent) moves the band along it. */
+.fx-cutin { position: fixed; inset: 0; z-index: 60; display: grid; align-items: center; pointer-events: none; overflow: hidden; }
+.fx-cutin__band {
+  position: relative; rotate: -8deg; margin-inline: -10vw; padding-block: 0.6rem; overflow: hidden; white-space: nowrap;
+  background: var(--color-accent, #ff6a1f); color: var(--color-bg, #0a090b);
+  font: 400 clamp(1.5rem, 4vw, 2.5rem) / 1 var(--font-display, Impact, 'Arial Narrow', sans-serif); text-transform: uppercase; letter-spacing: 0.02em;
+}
+.fx-cutin__band::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 4px; background: var(--color-fg, #f2ecdf); }
+
+/* Idle loops: CSS keyframes on elements GSAP never tweens; paused under reduced motion. */
+.fx-marquee { display: inline-flex; animation: fx-marquee 6s linear infinite; }
+.fx-marquee > * { flex: none; white-space: pre; }
+@keyframes fx-marquee { to { transform: translateX(-50%); } }
+
+.fx-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 14px; }
+.fx-eq > i { width: 3px; height: 100%; background: currentColor; transform-origin: 50% 100%; animation: fx-eq 0.9s ease-in-out infinite alternate; }
+.fx-eq > i:nth-child(2) { animation-duration: 0.7s; animation-delay: -0.3s; }
+.fx-eq > i:nth-child(3) { animation-duration: 1.1s; animation-delay: -0.6s; }
+@keyframes fx-eq { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+
+:root[data-motion="reduce"] :is(.fx-marquee, .fx-eq > i) { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion="full"]) :is(.fx-marquee, .fx-eq > i) { animation-play-state: paused; }
+}
