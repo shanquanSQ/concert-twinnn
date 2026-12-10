@@ -2,7 +2,8 @@
 
 .lp {
   --lp-player-h: 64px;
-  padding-bottom: calc(var(--lp-player-h) + env(safe-area-inset-bottom) + 2rem);
+  /* Room for the player bar and the "Find my match" button above it. */
+  padding-bottom: calc(var(--lp-player-h) + env(safe-area-inset-bottom) + 5.5rem);
 }
 @media (max-width: 639px) {
   .lp {
@@ -106,6 +107,29 @@ html {
   pointer-events: none;
   transform: skewX(var(--slant));
   background: var(--color-fg);
+}
+
+/* "Find my match": the only way the popup opens besides "I'm going". Pinned bottom-right above the player bar at
+   every scroll position, under the popup's scrim (z 50). */
+.lp-fab {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(var(--lp-player-h) + env(safe-area-inset-bottom) + 0.75rem);
+  z-index: 45;
+  height: 3rem;
+  padding-inline: 1.5rem;
+  font-size: 20px;
+  box-shadow: none;
+}
+.lp-fab::after {
+  /* Hard offset block behind the slanted fill (no soft shadow). */
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+  transform: translate(var(--offset), var(--offset)) skewX(var(--slant));
+  background: var(--color-bg);
+  border: 1px solid var(--color-fg);
 }
 
 /* Player bar: solid raised surface, never blurred; sits under the popup (z 50). */

@@ -51,7 +51,7 @@ export function backstop<T extends gsap.core.Animation>(a: T, slack = 0.25): T {
   return a
 }
 
-// Entrances (hero, sections, first bar draw) that are still running; the popup settles them so nothing animates under it.
+// Entrances (hero, sections, bar draws, the chart slam) still running; the popup settles them so nothing animates under it.
 const entrances = new Set<gsap.core.Animation>()
 export function entrance<T extends gsap.core.Animation>(a: T): T {
   entrances.add(a)

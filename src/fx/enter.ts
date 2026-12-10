@@ -68,6 +68,7 @@ export function useInView(ref: RefObject<Element | null>, opts: { amount?: numbe
 }
 
 const ENTER_AT = 0.15
+const HOLD_MAX = 1.5
 
 // The same test as the observer, for sections already on screen at mount.
 function onScreen(el: Element): boolean {
@@ -80,7 +81,8 @@ function onScreen(el: Element): boolean {
  * Entrance director: the hero intro (MX-01) first, then the [data-fx-enter] sections already on screen (MX-02),
  * then later sections as they scroll in. A later section keeps its final state until it touches the viewport (so a
  * page that is never scrolled, or a full-page capture, shows everything); from then it is held in its start state
- * (opacity, not visibility, so keyboard focus still reaches it) until it is 15% in view, when it plays.
+ * (opacity, not visibility, so keyboard focus still reaches it) until it is 15% in view, when it plays. A section
+ * left peeking at the edge for HOLD_MAX seconds lands on its final state instead of staying hidden.
  */
 export function useEnter(scope: RefObject<HTMLElement | null>, deps: unknown[] = []): void {
   useGSAP((_ctx, contextSafe) => {
@@ -108,7 +110,11 @@ export function useEnter(scope: RefObject<HTMLElement | null>, deps: unknown[] =
       let stopArm = () => {}
       let stopPlay = () => {}
       // Built lazily (building applies the start state), inside the hook's context so an unmount still reverts it.
-      const arm = contextSafe!(() => { tl ??= entrance(slashIn(el).call(seen(el)).pause()) })
+      const arm = contextSafe!(() => {
+        if (tl) return
+        const held = (tl = entrance(slashIn(el).call(seen(el)).pause()))
+        setTimeout(() => { if (held.paused() && held.parent) { stopArm(); stopPlay(); held.progress(1) } }, HOLD_MAX * 1000)
+      })
       const play = () => {
         stopArm(); stopPlay()
         arm()

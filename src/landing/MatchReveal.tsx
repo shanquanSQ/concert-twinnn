@@ -12,8 +12,9 @@ import { MatchRowBody, MatchSticker } from './MatchRow'
 import { ProfilePanel } from './ProfilePanel'
 import { WildcardToggle } from './WildcardToggle'
 
-// The popup opens on a plain timer, not when the reveal timeline ends: GSAP's ticker can stall (background tabs, headless capture) and the owner wants it up within 1 s.
-const POPUP_AT_MS = 700
+// The popup never opens on load: only "Find my match" (at once) or "I'm going" (after its cut-in band and this beat) open it.
+// Plain timers, not the reveal timeline: GSAP's ticker can stall (background tabs, headless capture).
+const POPUP_AFTER_GO_MS = 700
 
 export type MatchesState = { key: string; status: 'loading' | 'ready' | 'error'; list: Match[] }
 
@@ -23,20 +24,26 @@ type Props = {
   matches: MatchesState | null
   armed: boolean
   play: number
+  /** Bumped by a successful "I'm going": opens the popup for the new run. */
+  summon: number
+  /** Arms the reveal (autoplay off): "Find my match" before "I'm going". */
+  onArm: () => void
   onRetry: () => void
   onReplay: () => void
   /** Logs in as the viewed persona and joins the shown concert if needed. */
   onSayHi: (match: Match) => Promise<void>
 }
 
-export function MatchReveal({ me, concert, matches, armed, play, onRetry, onReplay, onSayHi }: Props) {
+export function MatchReveal({ me, concert, matches, armed, play, summon, onArm, onRetry, onReplay, onSayHi }: Props) {
   const root = useRef<HTMLElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
+  const fab = useRef<HTMLButtonElement>(null)
+  const fromFab = useRef(false)
   const [doneRun, setDoneRun] = useState<string | null>(null)
   const [closedRun, setClosedRun] = useState<string | null>(null)
   const [popupRun, setPopupRun] = useState<string | null>(null)
   const [revealRun, setRevealRun] = useState<string | null>(null)
-  const [replayRun, setReplayRun] = useState<string | null>(null)
+  const [wantOpen, setWantOpen] = useState(false)
   const [picked, setPicked] = useState<{ key: string; handle: string } | null>(null)
   const [wildcard, setWildcard] = useState(true)
   const [thread, setThread] = useState<ThreadRef | null>(null)
@@ -54,9 +61,9 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const live = ready && armed
   const isError = status === 'error'
   const runId = `${key}#${play}`
-  // Relay: the popup cuts in first; the chart reveals once it is closed (or never expected, as on Replay) and in view.
-  const popupExpected = live && !!concert && twins.length > 0 && replayRun !== runId
-  const canReveal = live && (!popupExpected || closedRun === runId)
+  // Relay: nothing animates under the popup; the chart reveals once it is in view and no popup is open.
+  const popupOpen = live && !!concert && twins.length > 0 && popupRun === runId && closedRun !== runId
+  const canReveal = live && !popupOpen
   const inView = useInView(root, { amount: 0.15, once: false })
   const revealing = live && revealRun === runId
   const locked = !revealing
@@ -78,13 +85,36 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
     { scope: root, dependencies: [revealing, key, play] },
   )
 
+  const openPopup = (run: string) => {
+    setPopupRun(run)
+    setClosedRun((c) => (c === run ? null : c))
+  }
+
+  // "I'm going" landed: open after a beat (the page is scrolling to the chart meanwhile).
+  const lastSummon = useRef(summon)
   useEffect(() => {
-    if (!live) return
+    if (summon === lastSummon.current || !live) return
+    lastSummon.current = summon
     const run = runId
-    const wait = isReduced() ? 0 : play === 0 ? POPUP_AT_MS - performance.now() : POPUP_AT_MS
-    const t = setTimeout(() => setPopupRun(run), Math.max(0, wait))
+    const t = setTimeout(() => openPopup(run), isReduced() ? 0 : POPUP_AFTER_GO_MS)
     return () => clearTimeout(t)
-  }, [live, runId, play])
+  }, [summon, live, runId])
+
+  // "Find my match" pressed before the matches were live (autoplay off): open as soon as they are.
+  useEffect(() => {
+    if (!wantOpen || !live) return
+    setWantOpen(false)
+    openPopup(runId)
+  }, [wantOpen, live, runId])
+
+  const findMatch = () => {
+    fromFab.current = true
+    if (live) openPopup(runId)
+    else {
+      setWantOpen(true)
+      if (ready && !armed) onArm()
+    }
+  }
 
   useGSAP(
     () => {
@@ -134,16 +164,9 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
     },
   })
 
-  const showPopup = popupExpected && popupRun === runId && closedRun !== runId
-
   const sayHiFromPopup = async () => {
     await sayHi(twins[0])
     root.current?.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' })
-  }
-
-  const replay = () => {
-    setReplayRun(`${key}#${play + 1}`)
-    onReplay()
   }
 
   return (
@@ -162,7 +185,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
             <div className="lp-rail__tools">
               <WildcardToggle on={wildcard} onChange={setWildcard} />
               {live && (
-                <Button variant="ghost" onClick={replay}>
+                <Button variant="ghost" onClick={onReplay}>
                   Replay
                 </Button>
               )}
@@ -273,13 +296,21 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
           )}
         </article>
       </section>
-      {showPopup && concert && (
+      <Button ref={fab} className="lp-fab" onClick={findMatch} disabled={!ready} aria-haspopup="dialog">
+        Find my match
+      </Button>
+      {popupOpen && concert && (
         <MatchedPopup
           twin={twins[0]}
           opposite={opposite}
           artist={concert.artistName}
           onSayHi={sayHiFromPopup}
-          onClose={() => setClosedRun(runId)}
+          onClose={() => {
+            setClosedRun(runId)
+            // Opened from the sticky button: give focus back to it.
+            if (fromFab.current) fab.current?.focus({ preventScroll: true })
+            fromFab.current = false
+          }}
         />
       )}
     </div>

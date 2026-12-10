@@ -1,14 +1,20 @@
-/* Hero: a full-bleed photo band under an oversized stacked title. Fixed height, so the image never shifts layout.
-   Parts marked data-fx-part are found by the hero intro in src/fx; the markup is the final state without it. */
+/* Hero: the full photo, top-anchored at its own aspect (the img's width/height reserve its box, so it never shifts
+   layout), with the title block centred over the bodies below the shared earbud wire, so both faces and the wire
+   stay clear at every width. Parts marked data-fx-part are found by the hero intro in src/fx; the markup is the
+   final state without it. */
 .lp-hero {
   position: relative;
   isolation: isolate;
+  display: flex;
+  flex-direction: column;
   overflow: hidden;
   /* Cancel the page gutter so the band runs edge to edge of the page column. */
   margin: -1.5rem -1rem 0;
-  height: clamp(420px, 68vh, 720px);
-  background: var(--lp-surface);
+  background: var(--color-bg);
   clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+}
+.lp-hero picture {
+  display: block;
 }
 @media (min-width: 640px) {
   .lp-hero {
@@ -16,20 +22,9 @@
   }
 }
 .lp-hero__img {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-.lp-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 55%, transparent) 38%, transparent 68%),
-    linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--color-bg) 70%, transparent) 100%);
+  height: auto;
 }
 .lp-hero__shutter {
   position: absolute;
@@ -46,20 +41,24 @@
 .lp-hero__shutter:last-of-type {
   right: 0;
 }
+/* The wire's lowest point is at 51% of the photo's height (37% of its width); the block starts just below it
+   (margin percentages are of the width), and its scrim fades in from there, so only the bottom is darkened. */
 .lp-hero__copy {
-  position: absolute;
+  position: relative;
   z-index: 1;
-  left: clamp(1rem, 4vw, 3.5rem);
-  right: 1rem;
-  bottom: calc(var(--cut) + clamp(1rem, 3vw, 2.25rem));
+  display: grid;
+  justify-items: center;
+  margin-top: -33%;
+  padding: 2.5rem 1rem calc(var(--cut) + clamp(1rem, 3vw, 2rem));
+  text-align: center;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-bg) 78%, transparent) 2.5rem, var(--color-bg) 85%);
 }
 .lp-hero__copy .lp-label {
   color: var(--lp-text);
 }
 .lp-hero__title {
   margin-top: 0.5rem;
-  /* Capped by viewport height too, so short laptop screens keep the whole title inside the band. */
-  font-size: min(var(--text-d1), 17svh);
+  font-size: clamp(2.5rem, 7vw, 6rem);
   font-family: var(--font-display);
   font-weight: 400;
   line-height: 0.86;
@@ -67,14 +66,11 @@
   text-transform: uppercase;
   color: var(--lp-text);
 }
-@media (max-width: 639px) {
-  .lp-hero__title {
-    font-size: 18vw;
-  }
-}
-/* Each line rides up through its own mask. The padding stops the mask cropping the cap tops. */
+/* Each word rides up through its own mask; the words sit on one line and wrap only if they must. The padding stops
+   the mask cropping the cap tops. */
 .lp-hero__mask {
-  display: block;
+  display: inline-block;
+  vertical-align: bottom;
   overflow: hidden;
   padding: 0.04em 0.1em;
   margin: -0.04em -0.1em;
@@ -96,8 +92,8 @@
   transform: skewX(var(--slant));
 }
 .lp-hero__sub {
-  margin-top: 1rem;
-  max-width: 34rem;
+  margin-top: 0.75rem;
+  max-width: 46rem;
   font-size: 15px;
   color: var(--lp-text);
 }
@@ -108,8 +104,9 @@
   display: flex;
   justify-content: space-between;
   gap: 1rem;
-  max-width: 34rem;
+  width: min(34rem, 100%);
   margin-top: 0.875rem;
+  text-align: left;
   padding-top: 1.125rem;
   font-family: var(--font-mono);
   font-size: 11px;

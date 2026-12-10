@@ -2,7 +2,7 @@ import './css/reveal.css'
 import { gsap, isReduced } from './gsap'
 import { countTo } from './count'
 import { flat, readV } from './bars'
-import { backstop, clearEls, part } from './kit'
+import { backstop, clearEls, entrance, part } from './kit'
 import { pop } from './micro'
 import { flash, popSticker } from './moves'
 import { D, E, S, SLANT } from './tokens'
@@ -237,7 +237,8 @@ export function revealMatches(container: HTMLElement, opts: RevealOpts): gsap.co
 
   if (hidden) tl.progress(1)
   else {
-    backstop(tl)
+    // A popup opened mid-slam lands it on its final state (nothing animates under the popup).
+    backstop(entrance(tl))
     window.addEventListener('pointerdown', onSkip, skipOpts)
     window.addEventListener('keydown', onSkip, skipOpts)
   }
