@@ -1,15 +1,25 @@
+import type { Session } from '@/lib/auth'
 import type { Persona } from '@/lib/types'
 import { Avatar, Chip, Skeleton } from '@/ui'
 import { TasteBars } from './TasteBars'
 
-type Props = { personas: Persona[] | null; me: Persona | undefined; onSwitch: (handle: string) => void }
+type Props = {
+  personas: Persona[] | null
+  me: Persona | undefined
+  session: Session
+  /** Logged out: view as. Logged in: sign in as. */
+  onSwitch: (handle: string) => void
+  /** Re-fetches the persona, concerts and matches after a profile write. */
+  onProfileChanged: () => void
+}
 
-export function YouSection({ personas, me, onSwitch }: Props) {
+export function YouSection({ personas, me, session, onSwitch }: Props) {
+  const label = session ? 'Logged in as' : 'Viewing as'
   return (
     <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
       <div className="grid content-start gap-4">
-        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Viewing as">
-          <span className="lp-label w-full">Viewing as</span>
+        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={label}>
+          <span className="lp-label w-full">{label}</span>
           {personas?.map((p) => (
             <button
               key={p.handle}

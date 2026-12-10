@@ -20,9 +20,11 @@ type Props = {
   play: number
   onRetry: () => void
   onReplay: () => void
+  /** Logs in as the viewed persona and joins the shown concert if needed. */
+  onSayHi: (match: Match) => Promise<void>
 }
 
-export function MatchReveal({ me, concert, matches, armed, play, onRetry, onReplay }: Props) {
+export function MatchReveal({ me, concert, matches, armed, play, onRetry, onReplay, onSayHi }: Props) {
   const root = useRef<HTMLElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
   const [doneRun, setDoneRun] = useState<string | null>(null)
@@ -176,7 +178,13 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
         </article>
       </section>
       {showPopup && concert && (
-        <MatchedPopup twin={twins[0]} opposite={opposite} artist={concert.artistName} onClose={() => setClosedRun(runId)} />
+        <MatchedPopup
+          twin={twins[0]}
+          opposite={opposite}
+          artist={concert.artistName}
+          onSayHi={() => onSayHi(twins[0])}
+          onClose={() => setClosedRun(runId)}
+        />
       )}
     </div>
   )
