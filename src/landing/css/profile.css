@@ -1,23 +1,118 @@
-/* Profile panel */
-.lp-fact {
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
-  border: 1px solid var(--lp-border);
-  background: var(--lp-surface-2);
+/* The release page: the selected twin's profile, credits, liner notes and chat. */
+
+.lp-release-wrap {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  padding: clamp(1rem, 3vw, 1.75rem);
+  border-top: 2px solid var(--color-accent);
+  background: var(--color-surface-1);
 }
-.lp-connection {
-  padding-left: 0.75rem;
-  border-left: 2px solid var(--lp-border-strong);
+/* fx uncovers the panel by scaling this from 1 to 0 towards the right edge; at rest it is collapsed. */
+.lp-cover-slab {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  transform-origin: 100% 50%;
+  transform: scaleX(0);
+  background: var(--color-accent);
 }
 
-/* Chat preview (scroller rules per #8 pitfall 17) */
+.lp-release {
+  display: grid;
+  gap: 1.5rem;
+}
+.lp-release__head {
+  display: flex;
+  align-items: flex-end;
+  gap: 1.25rem;
+}
+.lp-release__sleeve {
+  flex-shrink: 0;
+}
+.lp-release__name {
+  font-size: var(--text-d2);
+  overflow-wrap: anywhere;
+}
+.lp-release__line {
+  margin-top: 0.6rem;
+  line-height: 1.5;
+}
+@media (max-width: 640px) {
+  .lp-release__head {
+    gap: 0.9rem;
+  }
+  /* Avatar sizes itself inline; the release sleeve shrinks to 96 px on narrow screens. */
+  .lp-release__sleeve > span {
+    width: 96px !important;
+    height: 96px !important;
+    font-size: 34px !important;
+  }
+}
+
+/* Credits: label, dotted leader, value */
+.lp-credits {
+  display: grid;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.lp-credits__row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.lp-credits__row dt {
+  flex-shrink: 0;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.lp-credits__leader {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted var(--color-line-strong);
+}
+.lp-credits__row dd {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-fg);
+}
+
+/* How we're connected: numbered liner notes */
+.lp-notes {
+  display: grid;
+  gap: 0.5rem;
+  counter-reset: lp-note;
+  font-size: 14px;
+}
+.lp-connection {
+  position: relative;
+  padding-left: 2.25rem;
+  counter-increment: lp-note;
+}
+.lp-connection::before {
+  content: counter(lp-note, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+/* Chat (scripted preview and the live thread share this markup). Scroller rules per #8 pitfall 17. */
 .lp-chat {
   display: grid;
   gap: 0.75rem;
   padding: 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--lp-border);
-  background: var(--lp-bg);
+  border: 1px solid var(--color-line);
+  background: var(--color-bg);
 }
 .lp-chat__scroller {
   height: 200px;
@@ -28,29 +123,30 @@
 .lp-chat__list {
   display: flex;
   flex-direction: column;
-  gap: 0.375rem;
+  gap: 0.4rem;
   padding-bottom: 16px;
 }
 .lp-bubble {
   align-self: flex-start;
   max-width: 80%;
-  padding: 0.4rem 0.7rem;
-  border-radius: 10px 10px 10px 3px;
-  border: 1px solid var(--lp-border);
-  background: var(--lp-surface-2);
+  padding: 0.45rem 0.75rem;
+  background: var(--color-surface-2);
   font-size: 14px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 10px 100%, 0 calc(100% - 10px));
 }
 .lp-bubble--own {
   align-self: flex-end;
-  border-radius: 10px 10px 3px 10px;
-  border-color: transparent;
-  background: var(--lp-accent);
+  padding-right: 1rem;
+  background: var(--color-accent);
   color: var(--color-accent-fg);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
 .lp-preview-tag {
   padding: 0.1rem 0.5rem;
-  border-radius: 4px;
-  border: 1px solid var(--lp-border);
+  border: 1px solid var(--color-line);
+  font-family: var(--font-mono);
   font-size: 11px;
-  color: var(--lp-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-muted);
 }

@@ -32,36 +32,39 @@ export function ProfilePanel({ me, match, concert, chatLive, chatKey, session, g
   ]
 
   return (
-    <div className="grid gap-5">
-      <div className="flex items-center gap-4">
-        <Avatar handle={match.handle} name={match.displayName} size={64} src={match.avatarUrl} />
+    <div className="lp-release">
+      <div className="lp-release__head">
+        <span className="lp-sleeve lp-release__sleeve">
+          <Avatar handle={match.handle} name={match.displayName} size={160} src={match.avatarUrl} />
+        </span>
         <div className="min-w-0">
-          <p className="lp-label">{match.kind === 'twin' ? `Audio twin #${match.rank}` : 'Your audio opposite'}</p>
-          <h3 className="truncate text-xl font-semibold">{match.displayName}</h3>
-          <p className="text-sm text-muted">
-            {match.matchPct}% match · going to {concert.artistName}
+          <h3 className="lp-display lp-release__name">{match.displayName}</h3>
+          <p className="lp-label lp-release__line">
+            {match.kind === 'twin' ? `Audio twin #${match.rank}` : 'Your audio opposite'} · {match.matchPct}% match · going to{' '}
+            {concert.artistName}
           </p>
         </div>
       </div>
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <dl className="lp-credits">
         {facts.map(([k, v]) => (
-          <div key={k} className="lp-fact">
-            <dt className="lp-label">{k}</dt>
-            <dd className="font-medium">{v}</dd>
+          <div key={k} className="lp-credits__row">
+            <dt>{k}</dt>
+            <i aria-hidden className="lp-credits__leader" />
+            <dd>{v}</dd>
           </div>
         ))}
       </dl>
 
       <div>
         <h4 className="lp-label mb-2">How we're connected</h4>
-        <ul className="grid gap-1.5 text-sm">
+        <ol className="lp-notes">
           {connections(me, match).map((line) => (
             <li key={line} className="lp-connection">
               {line}
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
 
       {!session ? (
