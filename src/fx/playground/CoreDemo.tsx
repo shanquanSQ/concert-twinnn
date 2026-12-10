@@ -29,9 +29,12 @@ export default function CoreDemo() {
 
       <div className="grid grid-cols-3 gap-3">
         {['press', 'press lift', 'press lift'].map((fx, i) => (
-          <div key={i} data-fx={fx} tabIndex={0} className="flex cursor-pointer items-center justify-between rounded-lg border border-line bg-surface-2 p-4 transition-colors hover:border-line-strong">
-            <span>{fx}</span>
-            <span data-fx-part="nudge" aria-hidden>→</span>
+          <div key={i} data-fx={fx} tabIndex={0} className="relative isolate cursor-pointer">
+            {i === 2 && <i data-fx-part="offset" aria-hidden className="invisible absolute inset-0 -z-10 rounded-sm bg-accent opacity-0" />}
+            <div className="flex items-center justify-between rounded-sm border border-line bg-surface-2 p-4 transition-colors hover:border-line-strong">
+              <span>{fx}{i === 2 ? ' + offset' : ''}</span>
+              <span data-fx-part="nudge" aria-hidden>→</span>
+            </div>
           </div>
         ))}
       </div>

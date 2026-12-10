@@ -26,14 +26,14 @@ function pressable(t: EventTarget | null): HTMLElement | null {
 function down(el: HTMLElement | null): void {
   if (!el || isReduced()) return
   pressed = el
-  gsap.to(el, { scale: el.offsetWidth > 240 ? SCALE.pressLg : SCALE.press, duration: D.press, ease: 'power2.out' })
+  gsap.to(el, { scale: el.offsetWidth > 240 ? SCALE.pressLg : SCALE.press, x: 2, duration: D.press, ease: 'power2.out' })
 }
 
 function up(): void {
   const el = pressed
   if (!el) return
   pressed = null
-  gsap.to(el, { scale: 1, duration: D.base, ease: E.pop, onComplete: () => settle(el) })
+  gsap.to(el, { scale: 1, x: 0, duration: D.slam, ease: E.slam, onComplete: () => settle(el) })
 }
 
 function hover(e: PointerEvent, on: boolean): void {
@@ -42,7 +42,15 @@ function hover(e: PointerEvent, on: boolean): void {
   if (!el || (e.relatedTarget instanceof Node && el.contains(e.relatedTarget))) return
   const nudge = el.querySelector('[data-fx-part="nudge"]')
   const vars = { duration: on ? D.fast : 0.2, ease: E.out }
-  if (el.matches('[data-fx~="lift"]')) gsap.to(el, { ...vars, y: on ? -2 : 0, onComplete: on ? undefined : () => settle(el) })
+  if (el.matches('[data-fx~="lift"]')) {
+    gsap.to(el, { ...vars, y: on ? -3 : 0, rotation: on ? -0.6 : 0, onComplete: on ? undefined : () => settle(el) })
+    // The hard offset block: CSS keeps it hidden behind the card at rest.
+    const offset = el.querySelector('[data-fx-part="offset"]')
+    if (offset) {
+      gsap.to(offset, on ? { ...vars, autoAlpha: 1, x: 6, y: 6 }
+        : { ...vars, x: 0, y: 0, autoAlpha: 0, onComplete: () => { gsap.set(offset, { clearProps: 'transform,opacity,visibility' }) } })
+    }
+  }
   if (nudge) gsap.to(nudge, { ...vars, x: on ? 3 : 0, onComplete: on ? undefined : () => settle(nudge) })
   if (!on && el === pressed) up()
 }
