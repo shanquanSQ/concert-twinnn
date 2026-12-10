@@ -1,159 +1,346 @@
-/* "You're matched" popup: centred over wherever the user is scrolled, styled as a versus splash (twin on signal, wildcard
-   on wild). The entrance is transform-only CSS keyframes, so every part is opaque from its first frame and the card is
-   readable even if animation never runs (reduced motion, stalled frames). */
-.lp-popup {
+/* "You're matched" cut-in. The entrance is CSS keyframes (transform and opacity only), so it plays even if the GSAP
+   ticker stalls; popupFx adds the count-ups and sticker pops. Content is opaque from 0 ms: only the scrim fades, and only
+   transform settles after that. Times below are ms after the popup mounts. */
+
+.lp-pop {
+  --pop-cut: var(--cut);
+  --pop-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pop-over: cubic-bezier(0.34, 1.56, 0.64, 1);
   position: fixed;
   inset: 0;
   z-index: 50;
   display: grid;
   place-items: center;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  overflow-x: hidden;
   overflow-y: auto;
-  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
 }
-.lp-popup__card {
+.lp-pop::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: rgb(10 9 11 / 0.82);
+  animation: lp-pop-fade 80ms linear both;
+}
+.lp-pop[data-leaving] {
+  pointer-events: none;
+}
+.lp-pop[data-leaving]::before {
+  animation: lp-pop-fade 160ms linear reverse both;
+}
+
+/* One duotone flash: bone 50 ms, signal 50 ms, off. */
+.lp-pop__flash {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+}
+.lp-pop__flash--bone {
+  background: var(--color-fg);
+  animation: lp-pop-flash-a 100ms steps(1, end);
+}
+.lp-pop__flash--signal {
+  background: var(--color-accent);
+  animation: lp-pop-flash-b 100ms steps(1, end);
+}
+
+.lp-pop__card {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.75rem;
-  width: min(560px, 92vw, 100%);
-  padding: clamp(1.25rem, 4vw, 2rem);
+  width: min(720px, 92vw);
+  padding-top: 1.5rem;
   text-align: center;
-  border: 1px solid var(--lp-border-strong);
-  background: var(--lp-surface);
-  box-shadow: var(--offset) var(--offset) 0 var(--lp-accent);
-  animation: lp-popup-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-.lp-popup__card > h3 {
-  font-family: var(--font-display);
-  font-size: clamp(2.25rem, 9vw, 3.5rem);
-  font-weight: 400;
-  line-height: 0.9;
-  letter-spacing: 0.01em;
-  text-transform: uppercase;
-  rotate: -4deg;
-  animation: lp-popup-title 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both;
-}
-.lp-popup__card:focus {
+.lp-pop__card:focus {
   outline: none;
 }
-.lp-popup__close {
-  position: absolute;
-  top: 0.5rem;
-  right: 0.5rem;
-  display: grid;
-  place-items: center;
-  width: 2rem;
-  height: 2rem;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--lp-muted);
-}
-.lp-popup__close:hover,
-.lp-popup__close:focus-visible {
-  color: var(--lp-text);
-  background: var(--lp-surface-2);
-}
-.lp-popup__pair {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 0.25rem;
-  width: 100%;
-  margin-block: 0.25rem;
-}
-.lp-popup__peer {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  gap: 0.4rem;
-  padding: 1rem var(--cut) 1rem 0.5rem;
-  background: var(--lp-accent);
-  color: var(--color-accent-fg);
-  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
-  animation: lp-popup-peer-twin 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both;
-}
-.lp-popup__peer[data-kind='opposite'] {
-  padding: 1rem 0.5rem 1rem var(--cut);
-  background: var(--lp-wild);
-  color: var(--color-wild-fg);
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
-  animation-name: lp-popup-peer-wild;
-  animation-delay: 0.1s;
-}
-.lp-popup__peer:only-child {
-  padding-inline: 0.75rem;
-  clip-path: none;
-}
-.lp-popup__peer .lp-label,
-.lp-popup__peer .text-muted {
-  color: inherit;
-}
-.lp-popup__peer .lp-label {
-  font-weight: 700;
-}
-.lp-popup__peer > p:nth-of-type(2) {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  font-weight: 400;
-  line-height: 1.1;
-  text-transform: uppercase;
-}
-.lp-popup__peer > p:last-child {
-  font-family: var(--font-display);
-  font-size: clamp(1.25rem, 5.5vw, 1.75rem);
-  font-weight: 400;
-  line-height: 1;
-  text-transform: uppercase;
-}
-/* Avatars as square sleeves on an ink offset block. */
-.lp-popup__peer > span[aria-hidden],
-.lp-popup__peer > span[aria-hidden] img {
-  border-radius: 0;
-}
-.lp-popup__peer > span[aria-hidden] {
-  box-shadow: 4px 4px 0 var(--color-bg);
+.lp-pop[data-leaving] .lp-pop__card {
+  animation: lp-pop-card-out 120ms ease-in both;
 }
 
-@keyframes lp-popup-in {
-  from {
-    transform: translateY(10px) scale(0.96);
+.lp-pop__close {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--color-bg);
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-fg);
+}
+.lp-pop__close:hover,
+.lp-pop__close:focus-visible {
+  background: var(--color-surface-2);
+}
+
+.lp-pop__kicker {
+  position: relative;
+  z-index: 2;
+  max-width: calc(100% - 3rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-fg);
+}
+.lp-pop__title {
+  position: relative;
+  z-index: 2;
+  margin: 0.25rem 0 -0.45em;
+  font-size: clamp(3rem, 11vw, 5.75rem);
+  color: var(--color-fg);
+  text-shadow: 4px 4px 0 var(--color-bg);
+  white-space: nowrap;
+  transform: rotate(-4deg);
+  animation: lp-pop-slam 200ms var(--pop-over) 120ms both;
+}
+
+/* Two slanted fields meeting on a diagonal seam */
+.lp-pop__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 6px;
+  width: 100%;
+}
+.lp-pop__pair[data-solo] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.lp-pop__field {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+.lp-pop__field[data-kind='opposite'] {
+  margin-left: calc(-1 * var(--pop-cut));
+}
+.lp-pop__slab {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.lp-pop__field[data-kind='twin'] .lp-pop__slab {
+  background: var(--color-accent);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--pop-cut)) 100%, 0 100%);
+  animation: lp-pop-slab-l 220ms var(--pop-out) 40ms both;
+}
+.lp-pop__pair[data-solo] .lp-pop__slab {
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--pop-cut)) 100%, 0 100%);
+}
+.lp-pop__field[data-kind='opposite'] .lp-pop__slab {
+  background: var(--color-wild);
+  clip-path: polygon(var(--pop-cut) 0, 100% 0, 100% 100%, 0 100%);
+  animation: lp-pop-slab-r 220ms var(--pop-out) 40ms both;
+}
+.lp-pop[data-leaving] .lp-pop__field[data-kind='twin'] .lp-pop__slab {
+  animation: lp-pop-slab-l 160ms ease-in reverse both;
+}
+.lp-pop[data-leaving] .lp-pop__field[data-kind='opposite'] .lp-pop__slab {
+  animation: lp-pop-slab-r 160ms ease-in reverse both;
+}
+
+.lp-pop__body {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.35rem;
+  min-width: 0;
+  padding: 3.75rem calc(var(--pop-cut) + 0.75rem) 1.5rem 1.25rem;
+  color: var(--color-accent-fg);
+}
+.lp-pop__field[data-kind='twin'] .lp-pop__body {
+  transform: rotate(-2deg);
+  animation: lp-pop-card-l 220ms var(--pop-over) 180ms both;
+}
+.lp-pop__field[data-kind='opposite'] .lp-pop__body {
+  padding: 3.75rem 1.25rem 1.5rem calc(var(--pop-cut) + 0.75rem);
+  color: var(--color-wild-fg);
+  outline: 2px dashed var(--color-wild-fg);
+  outline-offset: -8px;
+  transform: rotate(2deg);
+  animation: lp-pop-card-r 220ms var(--pop-over) 240ms both;
+}
+.lp-pop__pair[data-solo] .lp-pop__body {
+  padding-inline: 1.25rem calc(var(--pop-cut) + 1.25rem);
+}
+.lp-pop__body .lp-label {
+  color: inherit;
+}
+.lp-pop__sleeve {
+  margin-block: 0.4rem 0.25rem;
+}
+.lp-pop__name {
+  max-width: 100%;
+  font-size: 2.25rem;
+  overflow-wrap: anywhere;
+}
+.lp-pop__pct {
+  margin-top: 0.35rem;
+  font-size: 3.25rem;
+  white-space: nowrap;
+}
+
+.lp-pop__cta {
+  z-index: 2;
+  min-width: 12rem;
+  margin-top: 1.25rem;
+  animation: lp-pop-rise 240ms var(--pop-over) 420ms both;
+}
+
+/* Narrow screens: fields stack, the seam turns into a shallow diagonal */
+@media (max-width: 560px) {
+  .lp-pop__pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lp-pop__field[data-kind='opposite'] {
+    margin: -14px 0 0;
+  }
+  .lp-pop__field[data-kind='twin'] .lp-pop__slab,
+  .lp-pop__pair[data-solo] .lp-pop__slab {
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), 0 100%);
+  }
+  .lp-pop__field[data-kind='opposite'] .lp-pop__slab {
+    clip-path: polygon(0 18px, 100% 0, 100% 100%, 0 100%);
+  }
+  .lp-pop__body,
+  .lp-pop__field[data-kind='opposite'] .lp-pop__body,
+  .lp-pop__pair[data-solo] .lp-pop__body {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: start;
+    column-gap: 0.9rem;
+    row-gap: 0.15rem;
+    padding: 2.5rem 1.25rem 1.5rem;
+    text-align: left;
+  }
+  .lp-pop__field[data-kind='opposite'] .lp-pop__body {
+    padding-top: 2rem;
+  }
+  .lp-pop__body > :first-child {
+    grid-column: 1 / -1;
+  }
+  .lp-pop__sleeve {
+    grid-row: 2 / span 4;
+    margin: 0;
+  }
+  .lp-pop__name {
+    font-size: 1.75rem;
+  }
+  .lp-pop__pct {
+    margin: 0;
+    font-size: 2.25rem;
   }
 }
-@keyframes lp-popup-title {
-  from {
-    scale: 1.5;
-  }
-}
-@keyframes lp-popup-peer-twin {
-  from {
-    transform: translateX(-28px);
-  }
-}
-@keyframes lp-popup-peer-wild {
-  from {
-    transform: translateX(28px);
-  }
-}
-@keyframes lp-popup-fade {
+
+@keyframes lp-pop-fade {
   from {
     opacity: 0;
   }
 }
-/* Reduced motion (the OS setting or ?motion=reduce, flagged on <html> by index.html): a 0.12 s fade only. */
+@keyframes lp-pop-flash-a {
+  0% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes lp-pop-flash-b {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes lp-pop-slab-l {
+  from {
+    transform: translateX(-105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-pop-slab-r {
+  from {
+    transform: translateX(105%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-pop-slam {
+  from {
+    transform: scale(1.5) rotate(-9deg);
+  }
+  to {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes lp-pop-card-l {
+  from {
+    transform: translateX(-56px) rotate(-7deg);
+  }
+  to {
+    transform: rotate(-2deg);
+  }
+}
+@keyframes lp-pop-card-r {
+  from {
+    transform: translateX(56px) rotate(7deg);
+  }
+  to {
+    transform: rotate(2deg);
+  }
+}
+@keyframes lp-pop-rise {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes lp-pop-card-out {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Reduced motion: no flash, nothing moves; the popup simply fades in (0.2 s). */
+.lp-pop[data-reduced] .lp-pop__flash {
+  display: none;
+}
+.lp-pop[data-reduced]::before,
+.lp-pop[data-reduced] .lp-pop__title,
+.lp-pop[data-reduced] .lp-pop__slab,
+.lp-pop[data-reduced] .lp-pop__body,
+.lp-pop[data-reduced] .lp-pop__cta,
+.lp-pop[data-reduced] .lp-pop__card {
+  animation: none !important;
+}
+.lp-pop[data-reduced] {
+  animation: lp-pop-fade 200ms linear both;
+}
 @media (prefers-reduced-motion: reduce) {
-  .lp-popup__card > h3,
-  .lp-popup__peer {
-    animation: none;
+  .lp-pop__flash {
+    display: none;
   }
-  .lp-popup__card {
-    animation: lp-popup-fade 0.12s linear;
+  .lp-pop::before,
+  .lp-pop__title,
+  .lp-pop__slab,
+  .lp-pop__body,
+  .lp-pop__cta,
+  .lp-pop__card {
+    animation: none !important;
   }
-}
-:root[data-motion='reduce'] .lp-popup__card > h3,
-:root[data-motion='reduce'] .lp-popup__peer {
-  animation: none;
-}
-:root[data-motion='reduce'] .lp-popup__card {
-  animation: lp-popup-fade 0.12s linear;
+  .lp-pop {
+    animation: lp-pop-fade 200ms linear both;
+  }
 }

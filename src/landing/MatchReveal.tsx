@@ -5,10 +5,10 @@ import { clearUnread, useInbox, type ThreadRef } from '@/chat/inbox'
 import { InboxStrip, usePeerName } from '@/chat/InboxStrip'
 import { LiveChat } from '@/chat/LiveChat'
 import { useGoing } from '@/chat/useGoing'
-import { isReduced, revealMatches, shake, useGSAP } from '@/fx'
+import { isReduced, revealMatches, shake, useGSAP, useInView } from '@/fx'
 import { Button, Skeleton } from '@/ui'
 import { MatchedPopup } from './MatchedPopup'
-import { MatchRowBody } from './MatchRow'
+import { MatchRowBody, MatchSticker } from './MatchRow'
 import { ProfilePanel } from './ProfilePanel'
 import { WildcardToggle } from './WildcardToggle'
 
@@ -35,6 +35,8 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const [doneRun, setDoneRun] = useState<string | null>(null)
   const [closedRun, setClosedRun] = useState<string | null>(null)
   const [popupRun, setPopupRun] = useState<string | null>(null)
+  const [revealRun, setRevealRun] = useState<string | null>(null)
+  const [replayRun, setReplayRun] = useState<string | null>(null)
   const [picked, setPicked] = useState<{ key: string; handle: string } | null>(null)
   const [wildcard, setWildcard] = useState(true)
   const [thread, setThread] = useState<ThreadRef | null>(null)
@@ -50,21 +52,30 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const shown = opposite ? [...twins, opposite] : twins
   const ready = status === 'ready' && list.length > 0
   const live = ready && armed
-  const locked = !live
   const isError = status === 'error'
   const runId = `${key}#${play}`
+  // Relay: the popup cuts in first; the chart reveals once it is closed (or never expected, as on Replay) and in view.
+  const popupExpected = live && !!concert && twins.length > 0 && replayRun !== runId
+  const canReveal = live && (!popupExpected || closedRun === runId)
+  const inView = useInView(root, { amount: 0.15, once: false })
+  const revealing = live && revealRun === runId
+  const locked = !revealing
 
   useInbox(session)
   const going = useGoing(session, concert?.slug, `${key}#${play}#${joined}`)
   const threadName = usePeerName(thread?.peer)
 
+  useEffect(() => {
+    if (canReveal && inView && revealRun !== runId) setRevealRun(runId)
+  }, [canReveal, inView, revealRun, runId])
+
   useGSAP(
     () => {
-      if (!live || !root.current) return
+      if (!revealing || !root.current) return
       const run = runId
       revealMatches(root.current, { key, onDone: () => setDoneRun(run) })
     },
-    { scope: root, dependencies: [live, key, play] },
+    { scope: root, dependencies: [revealing, key, play] },
   )
 
   useEffect(() => {
@@ -103,7 +114,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
 
   const openFromInbox = (ref: ThreadRef) => {
     clearUnread()
-    const inRail = concert?.slug === ref.concertSlug && live && shown.find((m) => m.handle === ref.peer)
+    const inRail = concert?.slug === ref.concertSlug && revealing && shown.find((m) => m.handle === ref.peer)
     if (inRail) select(inRail)
     else setThread(ref)
   }
@@ -123,28 +134,40 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
     },
   })
 
-  const showPopup = live && popupRun === runId && closedRun !== runId && twins.length > 0
+  const showPopup = popupExpected && popupRun === runId && closedRun !== runId
+
+  const sayHiFromPopup = async () => {
+    await sayHi(twins[0])
+    root.current?.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' })
+  }
+
+  const replay = () => {
+    setReplayRun(`${key}#${play + 1}`)
+    onReplay()
+  }
 
   return (
     <div id="lp-match" className="relative grid scroll-mt-14 gap-3">
       <InboxStrip onOpen={openFromInbox} />
-      <section ref={root} data-fx-reveal className="lp-reveal grid gap-4 lg:grid-cols-[340px_1fr]">
-        <aside data-fx-part="rail" className="rounded-lg border border-line bg-surface-1 grid content-start gap-3 p-4">
-          <header data-fx-part="rail-head" className="flex items-start justify-between gap-3">
-            <div>
+      <section ref={root} data-fx-reveal className="lp-reveal lp-chart scroll-mt-14">
+        <aside data-fx-part="rail" className="lp-rail">
+          <header data-fx-part="rail-head" className="lp-rail__head">
+            <div className="min-w-0">
               <p className="lp-label">Matched audio twin</p>
-              <h2 className="text-lg font-semibold leading-snug">
-                Your audio twins at {concert?.artistName ?? '…'}
+              <h2 className="lp-rail__title lp-display">
+                <i data-fx-part="slab" className="lp-rail__slab" aria-hidden />
+                <span className="relative">Your audio twins at {concert?.artistName ?? '…'}</span>
               </h2>
             </div>
-            {live && (
-              <Button variant="ghost" onClick={onReplay}>
-                Replay
-              </Button>
-            )}
+            <div className="lp-rail__tools">
+              <WildcardToggle on={wildcard} onChange={setWildcard} />
+              {live && (
+                <Button variant="ghost" onClick={replay}>
+                  Replay
+                </Button>
+              )}
+            </div>
           </header>
-
-          <WildcardToggle on={wildcard} onChange={setWildcard} />
 
           {status === 'loading' && <RailSkeleton />}
 
@@ -162,10 +185,24 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
           )}
 
           {twins.length > 0 && (
-            <ol className="grid gap-2">
+            <ol className="lp-tracklist">
               {twins.map((m) => (
-                <li key={m.handle} data-fx-match="twin" data-rank={m.rank} className="lp-row" {...rowProps(m)}>
-                  {m.rank === 1 && <i data-fx-part="glow" className="lp-glow" aria-hidden />}
+                <li
+                  key={m.handle}
+                  data-fx-match="twin"
+                  data-rank={m.rank}
+                  className={m.rank === 1 ? 'lp-row lp-row--featured' : 'lp-row'}
+                  {...rowProps(m)}
+                >
+                  {m.rank === 1 && (
+                    <>
+                      <i data-fx-part="glow" className="lp-glow" aria-hidden />
+                      <i data-fx-part="flash" className="lp-flash" aria-hidden />
+                      <span className="lp-row__sticker">
+                        <MatchSticker kind="twin">Twin</MatchSticker>
+                      </span>
+                    </>
+                  )}
                   <MatchRowBody match={m} locked={locked} />
                 </li>
               ))}
@@ -174,16 +211,20 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
 
           {opposite && (
             <>
-              <div data-fx-part="wild-label" className="lp-label mt-2">
-                Wildcard - your audio opposite
+              <div data-fx-part="wild-label" className="lp-label lp-bside-label">
+                B-side · your audio opposite
               </div>
               <div key={opposite.handle} data-fx-match="opposite" data-rank={opposite.rank} className="lp-opposite" {...rowProps(opposite)}>
                 <div className="fx-flip">
                   <div className="fx-flip__inner" data-fx-part="flip">
-                    <div className="fx-flip__face fx-flip__face--profile lp-row lp-row--face">
+                    <div className="fx-flip__face fx-flip__face--profile lp-bside">
+                      <i data-fx-part="flash" className="lp-flash" aria-hidden />
+                      <span className="lp-row__sticker">
+                        <MatchSticker kind="opposite">Wildcard</MatchSticker>
+                      </span>
                       <MatchRowBody match={opposite} locked={locked} />
                     </div>
-                    <div className="fx-flip__face fx-flip__face--cover lp-cover" aria-hidden="true">
+                    <div className="fx-flip__face fx-flip__face--cover lp-cover lp-display" aria-hidden="true">
                       ?
                     </div>
                   </div>
@@ -193,7 +234,8 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
           )}
         </aside>
 
-        <article data-fx-part="panel" className="rounded-lg border border-line bg-surface-1 p-5">
+        <article data-fx-part="panel" className="lp-release-wrap">
+          <i data-fx-part="cover-slab" className="lp-cover-slab" aria-hidden />
           {session && thread ? (
             <LiveChat
               key={`${thread.concertSlug}|${thread.peer}`}
@@ -205,26 +247,28 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
             />
           ) : (
             <>
-          {status === 'loading' && <PanelSkeleton />}
-          {ready && locked && (
-            <div className="grid h-full place-content-center gap-2 py-10 text-center">
-              <p className="text-lg font-semibold">{shown.length} people with your taste are going.</p>
-              <p className="text-sm text-muted">They stay anonymous until you press "I'm going".</p>
-            </div>
-          )}
-          {live && me && concert && selected && (
-            <ProfilePanel
-              me={me}
-              match={selected}
-              concert={concert}
-              chatLive={doneRun === runId}
-              chatKey={`${runId}:${selected.handle}`}
-              session={session}
-              going={going}
-              onJoin={() => join(selected)}
-              focusChat={focus.handle === selected.handle ? focus.n : 0}
-            />
-          )}
+              {status === 'loading' && <PanelSkeleton />}
+              {ready && locked && (
+                <div className="grid h-full place-content-center gap-2 py-10 text-center">
+                  <p className="lp-display text-3xl">{shown.length} people with your taste are going.</p>
+                  <p className="text-sm text-muted">
+                    {live ? 'Your matches unlock in a moment.' : 'They stay anonymous until you press "I\'m going".'}
+                  </p>
+                </div>
+              )}
+              {!locked && me && concert && selected && (
+                <ProfilePanel
+                  me={me}
+                  match={selected}
+                  concert={concert}
+                  chatLive={doneRun === runId}
+                  chatKey={`${runId}:${selected.handle}`}
+                  session={session}
+                  going={going}
+                  onJoin={() => join(selected)}
+                  focusChat={focus.handle === selected.handle ? focus.n : 0}
+                />
+              )}
             </>
           )}
         </article>
@@ -234,7 +278,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
           twin={twins[0]}
           opposite={opposite}
           artist={concert.artistName}
-          onSayHi={() => sayHi(twins[0])}
+          onSayHi={sayHiFromPopup}
           onClose={() => setClosedRun(runId)}
         />
       )}
@@ -256,7 +300,7 @@ function PanelSkeleton() {
   return (
     <div className="grid gap-4" aria-busy="true">
       <div className="flex items-center gap-4">
-        <Skeleton className="size-16 rounded-full" />
+        <Skeleton className="size-24" />
         <Skeleton className="h-6 w-48" />
       </div>
       <Skeleton className="h-24 w-full" />
