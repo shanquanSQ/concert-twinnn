@@ -1,0 +1,141 @@
+/* Wildcard switch */
+.lp-wild {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-2);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.lp-wild[aria-checked='true'] {
+  border-color: var(--lp-border-strong);
+}
+.lp-wild__track {
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--lp-border-strong);
+}
+.lp-wild[aria-checked='true'] .lp-wild__track {
+  background: var(--lp-accent);
+}
+.lp-wild__knob {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--lp-text);
+  box-shadow: var(--shadow-sm);
+}
+
+/* Rail rows */
+.lp-row,
+.lp-opposite {
+  position: relative;
+  cursor: pointer;
+  border-radius: 8px;
+}
+.lp-row {
+  padding: 0.75rem;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-2);
+}
+.lp-row:hover,
+.lp-opposite:hover .lp-row--face {
+  border-color: var(--lp-border-strong);
+}
+.lp-row[data-selected],
+.lp-opposite[data-selected] .lp-row--face {
+  border-color: color-mix(in srgb, var(--lp-accent) 55%, var(--lp-border));
+}
+.lp-opposite .lp-row--face {
+  border-style: dashed;
+}
+.lp-glow {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px var(--lp-accent);
+  opacity: 0.35;
+}
+.lp-cover {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  border: 1px dashed var(--lp-border-strong);
+  background: var(--lp-surface-2);
+  font-size: 24px;
+  font-weight: 500;
+  color: var(--lp-muted);
+}
+
+/* Flip card structure per #8 section 4.2, repeated here so the page is correct
+   before src/fx ships its reveal.css (identical values, so the two never disagree). */
+.lp-opposite .fx-flip {
+  perspective: 900px;
+}
+.lp-opposite .fx-flip__inner {
+  display: grid;
+  transform-style: preserve-3d;
+}
+.lp-opposite .fx-flip__face {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+.lp-opposite .fx-flip__face--profile {
+  transform: rotateY(0deg);
+}
+.lp-opposite .fx-flip__face--cover {
+  transform: rotateY(180deg);
+  visibility: hidden;
+}
+
+/* Anonymous parts. Natural (unlocked) state = what the reveal ends on. */
+.lp-glyph {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px dashed var(--lp-faint);
+  color: var(--lp-muted);
+  opacity: 0;
+}
+.lp-redact {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 7rem;
+  height: 0.75rem;
+  margin-top: -0.375rem;
+  border-radius: 3px;
+  background: var(--lp-border);
+  transform-origin: 100% 50%;
+  transform: scaleX(0);
+}
+[data-locked] .lp-glyph {
+  opacity: 1;
+}
+[data-locked] .lp-avatar,
+[data-locked] .lp-name {
+  visibility: hidden;
+}
+[data-locked] .lp-redact {
+  transform: none;
+}
+[data-locked] .fx-flip__inner {
+  transform: rotateY(-180deg);
+}
+[data-locked] .fx-flip__face--cover {
+  visibility: visible;
+}

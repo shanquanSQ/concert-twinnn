@@ -7,8 +7,8 @@ export function Chip({ active = false, className, ...rest }: Props) {
   return (
     <span
       className={cx(
-        'inline-flex h-6 items-center rounded-md border px-2 text-xs transition-colors',
-        active ? 'border-line-strong bg-surface-2 text-fg' : 'border-line bg-surface-1 text-muted',
+        'liner inline-flex h-6 items-center border px-2 transition-colors',
+        active ? 'border-fg/60 bg-surface-2 text-fg' : 'border-line-strong text-muted',
         className,
       )}
       {...rest}

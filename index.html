@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#08090a" />
+    <meta name="theme-color" content="#0a090b" />
     <title>Find your goth audio twin</title>
     <meta name="description" content="Matched on music taste at the concert you're going to: your closest twin, plus your least-similar listener as a wildcard." />
     <meta property="og:type" content="website" />
@@ -23,6 +23,10 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/hero.webp" type="image/webp" fetchpriority="high" />
+    <link rel="preload" as="font" href="./node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2" type="font/woff2" crossorigin />
+    <script>
+      if (new URLSearchParams(location.search).get('motion') === 'reduce') document.documentElement.dataset.motion = 'reduce'
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,0 +1,146 @@
+/* Hero: a full-bleed photo band under an oversized stacked title. Fixed height, so the image never shifts layout.
+   Parts marked data-fx-part are found by the hero intro in src/fx; the markup is the final state without it. */
+.lp-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  /* Cancel the page gutter so the band runs edge to edge of the page column. */
+  margin: -1.5rem -1rem 0;
+  height: clamp(420px, 68vh, 720px);
+  background: var(--lp-surface);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut)), 0 100%);
+}
+@media (min-width: 640px) {
+  .lp-hero {
+    margin-inline: -1.5rem;
+  }
+}
+.lp-hero__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.lp-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--color-bg) 88%, transparent) 0%, color-mix(in srgb, var(--color-bg) 55%, transparent) 38%, transparent 68%),
+    linear-gradient(180deg, transparent 45%, color-mix(in srgb, var(--color-bg) 70%, transparent) 100%);
+}
+.lp-hero__shutter {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 50%;
+  background: var(--color-bg);
+  visibility: hidden;
+}
+.lp-hero__shutter:first-of-type {
+  left: 0;
+}
+.lp-hero__shutter:last-of-type {
+  right: 0;
+}
+.lp-hero__copy {
+  position: absolute;
+  z-index: 1;
+  left: clamp(1rem, 4vw, 3.5rem);
+  right: 1rem;
+  bottom: calc(var(--cut) + clamp(1rem, 3vw, 2.25rem));
+}
+.lp-hero__copy .lp-label {
+  color: var(--lp-text);
+}
+.lp-hero__title {
+  margin-top: 0.5rem;
+  /* Capped by viewport height too, so short laptop screens keep the whole title inside the band. */
+  font-size: min(var(--text-d1), 17svh);
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.86;
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  color: var(--lp-text);
+}
+@media (max-width: 639px) {
+  .lp-hero__title {
+    font-size: 18vw;
+  }
+}
+/* Each line rides up through its own mask. The padding stops the mask cropping the cap tops. */
+.lp-hero__mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.04em 0.1em;
+  margin: -0.04em -0.1em;
+}
+.lp-hero__line {
+  position: relative;
+  display: inline-block;
+}
+.lp-hero__line--twin {
+  isolation: isolate;
+  padding-inline: 0.08em;
+  color: var(--color-accent-fg);
+}
+.lp-hero__slab {
+  position: absolute;
+  z-index: -1;
+  inset: -0.03em 0;
+  background: var(--color-accent);
+  transform: skewX(var(--slant));
+}
+.lp-hero__sub {
+  margin-top: 1rem;
+  max-width: 34rem;
+  font-size: 15px;
+  color: var(--lp-text);
+}
+
+/* The similarity range as a crossfader: solid signal dot to dashed wild ring. */
+.lp-range {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 34rem;
+  margin-top: 0.875rem;
+  padding-top: 1.125rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lp-text);
+}
+.lp-range::before {
+  content: '';
+  position: absolute;
+  inset: 5px 6px auto;
+  height: 2px;
+  background: linear-gradient(90deg, var(--lp-accent), var(--lp-wild));
+}
+.lp-range span::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+}
+.lp-range span:first-child::before {
+  left: 0;
+  background: var(--lp-accent);
+}
+.lp-range span:last-child {
+  text-align: right;
+}
+.lp-range span:last-child::before {
+  right: 0;
+  border: 2px dashed var(--lp-wild);
+  background: var(--color-bg);
+}
