@@ -16,6 +16,8 @@ export type Persona = {
   topArtists: string[]
   topGenres: string[]
   dims: TasteDim[]
+  avatarUrl: string | null
+  onRepeat: string | null
 }
 
 export type Concert = {
@@ -44,6 +46,7 @@ export type Match = {
   topArtists: string[]
   sharedGenres: string[]
   sharedArtists: string[]
+  avatarUrl: string | null
 }
 
 export type ChatLine = { from: 'me' | 'them'; body: string }
@@ -61,6 +64,8 @@ export type PersonaRow = {
   top_genres: string[]
   embedding: number[]
   starter: boolean
+  avatar_path?: string | null
+  on_repeat?: string | null
 }
 
 export type ConcertRow = {
@@ -89,6 +94,7 @@ export type MatchRow = {
   top_artists: string[]
   shared_genres: string[]
   shared_artists: string[]
+  avatar_path?: string | null
 }
 
 export type MockData = {

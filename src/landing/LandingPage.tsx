@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
-import type { Concert, Persona } from '@/lib/types'
-import { getMatches, listConcerts, listPersonas } from '@/lib/data'
+import type { Concert, Match, Persona } from '@/lib/types'
+import { STARTERS, getMatches, getPersona, joinConcert, leaveConcert, listConcerts, listPersonas, myConcerts } from '@/lib/data'
+import { getSession, signInAs, useSession } from '@/lib/auth'
 import { isReduced, resetRevealed, runWithButton, useEnter } from '@/fx'
 import { Button } from '@/ui'
 import { ConcertPicker } from './ConcertPicker'
@@ -11,16 +12,35 @@ import { bestFit, revealKey } from './format'
 import './landing.css'
 
 const DEFAULT_HANDLE = 'juno'
+const params = new URLSearchParams(location.search)
 // ?autoplay=0 holds the twins anonymous until "I'm going" (presenter-driven demo).
-const AUTOPLAY = new URLSearchParams(location.search).get('autoplay') !== '0'
+const AUTOPLAY = params.get('autoplay') !== '0'
+// ?as=<handle> signs this tab in as that persona on load (how a second chat window is opened).
+const AS = params.get('as')?.toLowerCase().match(/^[a-z0-9_-]+$/)?.[0] ?? null
+if (AS) {
+  params.delete('as')
+  history.replaceState(history.state, '', `${location.pathname}${params.size ? `?${params}` : ''}${location.hash}`)
+}
 
-export function LandingPage() {
+type Mine = { handle: string; list: { slug: string; seeded: boolean }[] }
+
+type Props = { onViewed?: (persona: Persona | undefined) => void }
+
+export function LandingPage({ onViewed }: Props) {
+  const session = useSession()
   const root = useRef<HTMLDivElement>(null)
-  const current = useRef(DEFAULT_HANDLE)
+  const initial = useRef(AS ?? getSession()?.handle ?? DEFAULT_HANDLE).current
+  const current = useRef(initial)
+  const signingIn = useRef<Promise<void>>(Promise.resolve())
+  const loadingMine = useRef<string | null>(null)
+  const mineSeq = useRef(0)
+  const sayingHi = useRef(false)
   const [personas, setPersonas] = useState<Persona[] | null>(null)
   const [personasError, setPersonasError] = useState(false)
-  const [handle, setHandle] = useState(DEFAULT_HANDLE)
+  const [viewed, setViewed] = useState<Persona>()
+  const [handle, setHandle] = useState(initial)
   const [concerts, setConcerts] = useState<{ handle: string; list: Concert[] } | null>(null)
+  const [mine, setMine] = useState<Mine | null>(null)
   const [query, setQuery] = useState('')
   const [picked, setPicked] = useState<string | null>(null)
   const [going, setGoing] = useState<string | null>(null)
@@ -40,26 +60,54 @@ export function LandingPage() {
     )
   }, [])
 
+  // Logged in, a concert the persona is already going to wins over the best fit.
+  const preselect = useCallback(
+    (h: string, list: Concert[], mineList: Mine['list']) => {
+      const best = bestFit(list.filter((c) => mineList.some((m) => m.slug === c.slug))) ?? bestFit(list)
+      setPicked(best?.slug ?? null)
+      if (best) loadMatches(h, best.slug)
+    },
+    [loadMatches],
+  )
+
   const loadPersona = useCallback(
     (h: string) => {
       current.current = h
+      loadingMine.current = h
+      const seq = ++mineSeq.current
       setHandle(h)
       setConcerts(null)
       setMatches(null)
-      listConcerts(h).then(
-        (list) => {
+      setMine(null)
+      if (!STARTERS.includes(h)) {
+        getPersona(h).then(
+          (p) => {
+            if (current.current !== h) return
+            if (p) setViewed(p)
+            else if (h !== DEFAULT_HANDLE) loadPersona(DEFAULT_HANDLE)
+          },
+          () => {},
+        )
+      }
+      const mineList = signingIn.current
+        .then(() => (getSession()?.handle === h ? myConcerts() : []))
+        .catch(() => [])
+      Promise.all([listConcerts(h), mineList]).then(
+        ([list, mineList]) => {
           if (current.current !== h) return
+          loadingMine.current = null
           setConcerts({ handle: h, list })
-          const best = bestFit(list)
-          setPicked(best?.slug ?? null)
-          if (best) loadMatches(h, best.slug)
+          if (mineSeq.current === seq) setMine({ handle: h, list: mineList })
+          preselect(h, list, mineList)
         },
         () => {
-          if (current.current === h) setConcerts({ handle: h, list: [] })
+          if (current.current !== h) return
+          loadingMine.current = null
+          setConcerts({ handle: h, list: [] })
         },
       )
     },
-    [loadMatches],
+    [preselect],
   )
 
   const loadPersonas = useCallback(() => {
@@ -68,16 +116,76 @@ export function LandingPage() {
   }, [])
 
   useEffect(() => {
+    if (AS && getSession()?.handle !== AS) signingIn.current = signInAs(AS).catch((e) => console.warn('Login failed', e))
     loadPersonas()
-    loadPersona(DEFAULT_HANDLE)
-  }, [loadPersonas, loadPersona])
+    loadPersona(initial)
+  }, [initial, loadPersonas, loadPersona])
+
+  // Latest render's values for the session effect below.
+  const latest = useRef({ concerts, going })
+  latest.current = { concerts, going }
+
+  const refreshMine = useCallback(
+    (h: string, pick: boolean) => {
+      const seq = ++mineSeq.current
+      myConcerts().then(
+        (list) => {
+          if (current.current !== h || mineSeq.current !== seq || getSession()?.handle !== h) return
+          setMine({ handle: h, list })
+          const { concerts: cs, going: g } = latest.current
+          if (pick && cs?.handle === h && list.length && !list.some((m) => m.slug === g)) preselect(h, cs.list, list)
+        },
+        (e) => console.warn('Could not load your concerts', e),
+      )
+    },
+    [preselect],
+  )
+
+  const lastSession = useRef(session)
+  useEffect(() => {
+    const prev = lastSession.current
+    lastSession.current = session
+    if (prev?.handle === session?.handle) return
+    if (!session) {
+      mineSeq.current++
+      setMine(null)
+    } else if (session.handle !== current.current) {
+      loadPersona(session.handle)
+    } else if (loadingMine.current !== session.handle) {
+      refreshMine(session.handle, !sayingHi.current)
+    }
+  }, [session, loadPersona, refreshMine])
+
+  // Applies a successful join/leave to the screen without a refetch.
+  const markGoing = (h: string, slug: string, on: boolean, base?: Mine['list']) => {
+    mineSeq.current++
+    setConcerts((c) =>
+      c?.handle === h
+        ? { handle: h, list: c.list.map((x) => (x.slug === slug ? { ...x, attendeeCount: x.attendeeCount + (on ? 1 : -1) } : x)) }
+        : c,
+    )
+    setMine((m) => {
+      const list = base ?? (m?.handle === h ? m.list : [])
+      return { handle: h, list: on ? [...list, { slug, seeded: false }] : list.filter((x) => x.slug !== slug) }
+    })
+  }
+
+  const loggedIn = session?.handle === handle
+  const mineList = loggedIn && mine?.handle === handle ? mine.list : []
 
   const onGo = (e: MouseEvent<HTMLButtonElement>) => {
     if (!picked) return
     const h = handle
     const slug = picked
     const key = revealKey(h, slug)
-    runWithButton(e.currentTarget, () => getMatches(h, slug)).then(
+    const write = loggedIn && !mineList.some((m) => m.slug === slug)
+    runWithButton(e.currentTarget, async () => {
+      if (write) {
+        await joinConcert(slug)
+        markGoing(h, slug, true)
+      }
+      return getMatches(h, slug)
+    }).then(
       (list) => {
         if (current.current !== h) return
         setGoing(slug)
@@ -86,12 +194,64 @@ export function LandingPage() {
         setPlay((n) => n + 1)
         document.getElementById('lp-match')?.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' })
       },
-      () => {
+      (err) => {
+        // A failed write leaves the screen as it was; the button shows the error.
+        if (write) return console.warn('Could not join the concert', err)
         if (current.current !== h) return
         setGoing(slug)
         setMatches({ key, status: 'error', list: [] })
       },
     )
+  }
+
+  const onLeave = (e: MouseEvent<HTMLButtonElement>) => {
+    if (!picked) return
+    const h = handle
+    const slug = picked
+    runWithButton(e.currentTarget, () => leaveConcert(slug)).then(
+      () => markGoing(h, slug, false),
+      (err) => console.warn('Could not leave the concert', err),
+    )
+  }
+
+  // The popup's "Say hi": log in as the viewed persona and join the shown concert, as needed.
+  const onSayHi = async (_match: Match) => {
+    const h = handle
+    const slug = going
+    if (!slug) return
+    sayingHi.current = true
+    try {
+      await signInAs(h)
+      const list = await myConcerts()
+      if (!list.some((m) => m.slug === slug)) {
+        await joinConcert(slug)
+        markGoing(h, slug, true, list)
+      } else {
+        mineSeq.current++
+        setMine({ handle: h, list })
+      }
+    } finally {
+      sayingHi.current = false
+    }
+  }
+
+  const onSwitch = (h: string) => {
+    if (h === handle) return
+    if (session) signInAs(h).catch((e) => console.warn('Login failed', e))
+    else loadPersona(h)
+  }
+
+  const onProfileChanged = () => {
+    const h = current.current
+    getPersona(h).then(
+      (p) => {
+        if (!p || current.current !== h) return
+        setViewed(p)
+        setPersonas((ps) => ps && ps.map((x) => (x.handle === h ? p : x)))
+      },
+      () => {},
+    )
+    loadPersona(h)
   }
 
   const onReplay = () => {
@@ -104,9 +264,12 @@ export function LandingPage() {
     if (going) loadMatches(handle, going)
   }
 
-  const me = personas?.find((p) => p.handle === handle)
+  const me = (viewed?.handle === handle ? viewed : undefined) ?? personas?.find((p) => p.handle === handle)
   const concertList = concerts?.handle === handle ? concerts.list : null
   const goingConcert = concertList?.find((c) => c.slug === going)
+  const pickedMine = mineList.find((m) => m.slug === picked)
+
+  useEffect(() => onViewed?.(me), [me, onViewed])
 
   return (
     <div ref={root} className="lp mx-auto grid w-full grid-cols-1 max-w-[1280px] gap-6 overflow-x-clip px-4 py-6 sm:px-6">
@@ -126,7 +289,7 @@ export function LandingPage() {
             </Button>
           </div>
         ) : (
-          <YouSection personas={personas} me={me} onSwitch={(h) => h !== handle && loadPersona(h)} />
+          <YouSection personas={personas} me={me} session={session} onSwitch={onSwitch} onProfileChanged={onProfileChanged} />
         )}
       </section>
 
@@ -140,7 +303,9 @@ export function LandingPage() {
           onQuery={setQuery}
           selected={picked}
           onSelect={setPicked}
+          going={mineList.map((m) => m.slug)}
           onGo={onGo}
+          onLeave={pickedMine && !pickedMine.seeded ? onLeave : undefined}
         />
       </section>
 
@@ -153,6 +318,7 @@ export function LandingPage() {
           play={play}
           onRetry={onRetry}
           onReplay={onReplay}
+          onSayHi={onSayHi}
         />
       </div>
     </div>

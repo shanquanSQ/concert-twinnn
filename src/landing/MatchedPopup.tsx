@@ -1,12 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import type { Match } from '@/lib/types'
+import { runWithButton } from '@/fx'
 import { Avatar, Button } from '@/ui'
 
-type Props = { twin: Match; opposite: Match | undefined; artist: string; onClose: () => void }
+type Props = { twin: Match; opposite: Match | undefined; artist: string; onSayHi: () => Promise<void>; onClose: () => void }
 
 /** "You're matched" moment. Portaled to <body> and fixed to the centre of the viewport, so it shows wherever the user is scrolled. */
-export function MatchedPopup({ twin, opposite, artist, onClose }: Props) {
+export function MatchedPopup({ twin, opposite, artist, onSayHi, onClose }: Props) {
   const card = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
@@ -40,7 +41,10 @@ export function MatchedPopup({ twin, opposite, artist, onClose }: Props) {
           <Peer label="Audio twin - most similar" match={twin} />
           {opposite && <Peer label="Wildcard - least similar" match={opposite} />}
         </div>
-        <Button onClick={onClose} className="w-full sm:w-auto">
+        <Button
+          onClick={(e) => runWithButton(e.currentTarget, onSayHi).then(onClose, (err) => console.warn('Say hi failed', err))}
+          className="w-full sm:w-auto"
+        >
           Say hi
         </Button>
       </div>

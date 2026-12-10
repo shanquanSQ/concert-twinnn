@@ -2,7 +2,7 @@
 import { DIMS, DIM_LABELS, GENRE_DIMS } from '../../scripts/taste.ts'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import chat from '../mock/chat.json'
-import { loadSupabase } from './supabase'
+import { loadSupabase, publicUrl } from './supabase'
 import type { ChatLine, Concert, ConcertRow, Match, MatchRow, MockData, Persona, PersonaRow, TasteDim } from './types'
 
 let mock: Promise<MockData> | undefined
@@ -10,7 +10,7 @@ const loadMock = (): Promise<MockData> =>
   (mock ??= import('../mock/generated.json').then((m) => m.default as unknown as MockData))
 
 // The DB has no starter flag. Order here is the switcher order.
-const STARTERS = ['juno', 'mika', 'ravi', 'ines']
+export const STARTERS = ['juno', 'mika', 'ravi', 'ines']
 
 let mocked = false
 const mockedListeners = new Set<() => void>()
@@ -52,6 +52,9 @@ export function toDims(embedding: number[]): TasteDim[] {
   }))
 }
 
+// avatar_path is absent until the auth-era migration is live.
+const avatarUrl = (path: string | null | undefined) => (path ? publicUrl('avatars', path) : null)
+
 // PostgREST returns a pgvector column as a "[...]" string.
 type RawPersonaRow = Omit<PersonaRow, 'embedding'> & { embedding: number[] | string }
 
@@ -66,6 +69,8 @@ export const toPersona = (r: RawPersonaRow): Persona => ({
   topArtists: r.top_artists,
   topGenres: r.top_genres,
   dims: toDims(typeof r.embedding === 'string' ? (JSON.parse(r.embedding) as number[]) : r.embedding),
+  avatarUrl: avatarUrl(r.avatar_path),
+  onRepeat: r.on_repeat ?? null,
 })
 
 export const toConcert = (r: ConcertRow): Concert => ({
@@ -94,6 +99,7 @@ export const toMatch = (r: MatchRow): Match => ({
   topArtists: r.top_artists,
   sharedGenres: r.shared_genres,
   sharedArtists: r.shared_artists,
+  avatarUrl: avatarUrl(r.avatar_path),
 })
 
 /** Starter personas only (the ones the page can view as). */
@@ -103,6 +109,15 @@ export async function listPersonas(): Promise<Persona[]> {
     (m) => m.personas.filter((p) => p.starter),
   )
   return rows.sort((a, b) => STARTERS.indexOf(a.handle) - STARTERS.indexOf(b.handle)).map(toPersona)
+}
+
+/** Any of the 24 personas. */
+export async function getPersona(handle: string): Promise<Persona | undefined> {
+  const rows = await load<RawPersonaRow>(
+    (db) => db.from('personas').select('*').eq('handle', handle),
+    (m) => m.personas.filter((p) => p.handle === handle),
+  )
+  return rows[0] && toPersona(rows[0])
 }
 
 /** All concerts with this persona's fit, ordered by date. */
@@ -122,6 +137,21 @@ export async function getMatches(handle: string, concertSlug: string): Promise<M
   )
   return rows.map(toMatch)
 }
+
+// Session-only calls: they throw instead of falling back to the mock.
+async function rpc<T>(fn: string, args?: Record<string, unknown>): Promise<T> {
+  if (!loadSupabase) throw new Error('Supabase is not configured')
+  const { data, error } = await (await loadSupabase()).rpc(fn, args)
+  if (error) throw error
+  return data as T
+}
+
+/** Concerts the logged-in persona is going to; seeded attendance cannot be left. */
+export const myConcerts = () => rpc<{ slug: string; seeded: boolean }[]>('my_concerts').then((rows) => rows ?? [])
+
+export const joinConcert = (slug: string) => rpc<void>('join_concert', { p_concert_slug: slug })
+
+export const leaveConcert = (slug: string) => rpc<void>('leave_concert', { p_concert_slug: slug })
 
 const threads = chat as ChatLine[][]
 

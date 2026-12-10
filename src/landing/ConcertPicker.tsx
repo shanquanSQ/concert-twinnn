@@ -9,10 +9,14 @@ type Props = {
   onQuery: (q: string) => void
   selected: string | null
   onSelect: (slug: string) => void
+  /** Slugs the logged-in persona is going to (empty when logged out). */
+  going: string[]
   onGo: (e: MouseEvent<HTMLButtonElement>) => void
+  /** Set only when the selected concert is attendance the persona added (seeded attendance has no leave). */
+  onLeave?: (e: MouseEvent<HTMLButtonElement>) => void
 }
 
-export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, onGo }: Props) {
+export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, going, onGo, onLeave }: Props) {
   const shown = concerts?.filter((c) => matchesQuery(c, query)) ?? []
 
   return (
@@ -59,7 +63,9 @@ export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, on
               </span>
               <span className="block text-xs text-muted">{formatDate(c.startsAt)}</span>
               <span className="mt-2 flex items-center justify-between text-xs">
-                <span>{c.attendeeCount} going</span>
+                <span>
+                  {c.attendeeCount} going{going.includes(c.slug) && <span className="font-semibold text-accent"> · Going</span>}
+                </span>
                 <span className="font-semibold tabular-nums">{c.fitPct}% fit</span>
               </span>
             </li>
@@ -67,10 +73,15 @@ export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, on
         </ul>
       )}
 
-      <div>
+      <div className="flex flex-wrap gap-2">
         <Button variant="primary" onClick={onGo} disabled={!selected}>
-          I'm going
+          {selected && going.includes(selected) ? 'Going' : "I'm going"}
         </Button>
+        {onLeave && (
+          <Button variant="ghost" onClick={onLeave}>
+            Not going
+          </Button>
+        )}
       </div>
     </div>
   )
