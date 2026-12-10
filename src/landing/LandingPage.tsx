@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react'
 import type { Concert, Persona } from '@/lib/types'
 import { getMatches, listConcerts, listPersonas } from '@/lib/data'
-import { resetRevealed, runWithButton, useEnter } from '@/fx'
+import { isReduced, resetRevealed, runWithButton, useEnter } from '@/fx'
 import { Button } from '@/ui'
 import { ConcertPicker } from './ConcertPicker'
 import { Hero } from './Hero'
@@ -84,6 +84,7 @@ export function LandingPage() {
         setMatches({ key, status: 'ready', list })
         setArmed(true)
         setPlay((n) => n + 1)
+        document.getElementById('lp-match')?.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' })
       },
       () => {
         if (current.current !== h) return
