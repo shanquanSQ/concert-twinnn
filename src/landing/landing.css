@@ -356,49 +356,81 @@
   color: var(--color-negative);
 }
 
-/* "You're matched" popup: fixed to the bottom of the viewport, dimming only the lower part so the hero title stays clear. */
+/* "You're matched" popup: centred over wherever the user is scrolled. The entrance is transform-only CSS, so the card is
+   readable even if animation never runs (reduced motion, stalled frames). */
 .lp-popup {
   position: fixed;
   inset: 0;
   z-index: 50;
   display: grid;
-  place-items: end center;
-  padding: 1rem 1rem max(1.5rem, env(safe-area-inset-bottom));
-  background: linear-gradient(to bottom, transparent 40%, rgb(10 10 12 / 0.6));
+  place-items: center;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  overflow-y: auto;
+  background: rgb(10 10 12 / 0.45);
 }
 .lp-popup__card {
+  position: relative;
   display: grid;
   justify-items: center;
-  gap: 0.6rem;
-  width: min(22rem, 100%);
-  padding: 1.25rem 1rem;
+  gap: 0.75rem;
+  width: min(560px, 92vw);
+  padding: clamp(1.25rem, 4vw, 2rem);
   text-align: center;
-  border-radius: 16px;
-  border: 1px solid var(--lp-accent);
+  border-radius: 14px;
+  border: 1px solid var(--lp-border);
   background: var(--lp-surface);
-  box-shadow: 0 0 40px color-mix(in srgb, var(--lp-accent) 25%, transparent);
+  box-shadow: 0 16px 48px rgb(0 0 0 / 0.35);
+  animation: lp-popup-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes lp-popup-in {
+  from {
+    transform: translateY(8px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lp-popup__card {
+    animation: none;
+  }
 }
 .lp-popup__card:focus {
   outline: none;
+}
+.lp-popup__close {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 8px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--lp-muted);
+}
+.lp-popup__close:hover,
+.lp-popup__close:focus-visible {
+  color: var(--lp-text);
+  background: var(--lp-surface-2);
 }
 .lp-popup__pair {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: 0.75rem;
   width: 100%;
+  margin-block: 0.25rem;
 }
 .lp-popup__peer {
   display: grid;
   align-content: start;
   justify-items: center;
-  gap: 0.35rem;
-  padding: 0.75rem 0.5rem;
+  gap: 0.4rem;
+  padding: 1rem 0.75rem;
   border-radius: 12px;
   border: 1px solid var(--lp-border);
   background: var(--lp-surface-2);
 }
 .lp-popup__peer[data-kind='opposite'] {
   border-style: dashed;
-  border-color: var(--lp-accent);
 }

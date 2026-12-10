@@ -1,11 +1,14 @@
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { Concert, Match, Persona } from '@/lib/types'
-import { revealMatches, shake, useGSAP } from '@/fx'
+import { isReduced, revealMatches, shake, useGSAP } from '@/fx'
 import { Button, Skeleton } from '@/ui'
 import { MatchedPopup } from './MatchedPopup'
 import { MatchRowBody } from './MatchRow'
 import { ProfilePanel } from './ProfilePanel'
 import { WildcardToggle } from './WildcardToggle'
+
+// The popup opens on a plain timer, not when the reveal timeline ends: GSAP's ticker can stall (background tabs, headless capture) and the owner wants it up within 1 s.
+const POPUP_AT_MS = 700
 
 export type MatchesState = { key: string; status: 'loading' | 'ready' | 'error'; list: Match[] }
 
@@ -24,6 +27,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const errorRef = useRef<HTMLDivElement>(null)
   const [doneRun, setDoneRun] = useState<string | null>(null)
   const [closedRun, setClosedRun] = useState<string | null>(null)
+  const [popupRun, setPopupRun] = useState<string | null>(null)
   const [picked, setPicked] = useState<{ key: string; handle: string } | null>(null)
   const [wildcard, setWildcard] = useState(true)
 
@@ -47,6 +51,14 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
     },
     { scope: root, dependencies: [live, key, play] },
   )
+
+  useEffect(() => {
+    if (!live) return
+    const run = runId
+    const wait = isReduced() ? 0 : play === 0 ? POPUP_AT_MS - performance.now() : POPUP_AT_MS
+    const t = setTimeout(() => setPopupRun(run), Math.max(0, wait))
+    return () => clearTimeout(t)
+  }, [live, runId, play])
 
   useGSAP(
     () => {
@@ -75,7 +87,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
     },
   })
 
-  const showPopup = live && doneRun === runId && closedRun !== runId && twins.length > 0
+  const showPopup = live && popupRun === runId && closedRun !== runId && twins.length > 0
 
   return (
     <div id="lp-match" className="relative scroll-mt-14">
