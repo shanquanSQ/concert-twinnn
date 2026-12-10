@@ -34,7 +34,7 @@ export function MatchedPopup({ twin, opposite, artist, onClose }: Props) {
           ×
         </button>
         <p className="lp-label">{artist}</p>
-        <h3 id="lp-popup-title" className="text-2xl font-semibold tracking-tight sm:text-3xl">
+        <h3 id="lp-popup-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
           You're matched
         </h3>
         <p id="lp-popup-desc" className="max-w-[36ch] text-sm text-muted">
@@ -62,7 +62,7 @@ function Peer({ label, match }: { label: string; match: Match }) {
       <Avatar handle={match.handle} name={match.displayName} size={72} />
       <p className="w-full truncate text-base font-semibold">{match.displayName}</p>
       <p className="text-sm text-muted">{match.city}</p>
-      <p className="text-lg font-semibold tabular-nums">{match.matchPct}% match</p>
+      <p className="text-lg font-medium tabular-nums">{match.matchPct}% match</p>
     </div>
   )
 }
