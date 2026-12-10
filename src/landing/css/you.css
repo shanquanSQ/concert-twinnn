@@ -1,0 +1,16 @@
+/* Persona switcher */
+.lp-switch {
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  border: 1px solid var(--lp-border);
+  font-size: 13px;
+  color: var(--lp-muted);
+}
+.lp-switch:hover {
+  color: var(--lp-text);
+}
+.lp-switch[data-selected] {
+  border-color: var(--lp-border-strong);
+  color: var(--lp-text);
+  background: var(--lp-surface-2);
+}

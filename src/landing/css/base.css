@@ -1,0 +1,74 @@
+.lp {
+  --lp-bg: var(--color-bg);
+  --lp-surface: var(--color-surface-1);
+  --lp-surface-2: var(--color-surface-2);
+  --lp-border: var(--color-line);
+  --lp-text: var(--color-fg);
+  --lp-muted: var(--color-muted);
+  --lp-accent: var(--color-accent);
+  --lp-border-strong: var(--color-line-strong);
+  --lp-faint: var(--color-faint);
+}
+
+.lp-label {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lp-muted);
+}
+
+.lp-section-title {
+  margin-bottom: 1rem;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  color: var(--lp-muted);
+}
+
+/* Bars and meters (markup per #8 section 3.3 / 4.2) */
+.lp-track {
+  position: relative;
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--lp-border);
+}
+.lp-track--signed::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -2px;
+  bottom: -2px;
+  width: 1px;
+  background: var(--lp-border-strong);
+}
+.lp-track > .fx-bar {
+  position: absolute;
+  inset-block: 0;
+  left: 50%;
+  width: 50%;
+  transform-origin: 0 50%;
+  transform: scaleX(var(--v));
+  background: var(--lp-accent);
+}
+.lp-track > .fx-bar--meter {
+  left: 0;
+  width: 100%;
+}
+.lp .fx-num {
+  display: inline-block;
+  min-width: 3ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  /* fx's layout containment drops the text baseline, which sinks the "%" beside the number. */
+  contain: none;
+}
+
+.lp-error {
+  padding: 0.75rem;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--color-negative) 50%, var(--lp-border));
+  color: var(--color-negative);
+}

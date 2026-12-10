@@ -1,0 +1,15 @@
+/* Concert cards */
+.lp-concert {
+  cursor: pointer;
+  padding: 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-2);
+}
+.lp-concert:hover {
+  border-color: var(--lp-border-strong);
+}
+.lp-concert[data-selected] {
+  border-color: color-mix(in srgb, var(--lp-accent) 55%, var(--lp-border));
+  background: color-mix(in srgb, var(--lp-accent) 6%, var(--lp-surface-2));
+}
