@@ -6,24 +6,38 @@
   --lp-text: var(--color-fg);
   --lp-muted: var(--color-muted);
   --lp-accent: var(--color-accent);
+  --lp-wild: var(--color-wild);
   --lp-border-strong: var(--color-line-strong);
   --lp-faint: var(--color-faint);
 }
 
+/* Liner voice: kickers, dates, credits. */
 .lp-label {
+  font-family: var(--font-mono);
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--lp-muted);
 }
 
+/* Display voice: poster face, always uppercase. */
 .lp-section-title {
   margin-bottom: 1rem;
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  color: var(--lp-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-d2);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--lp-text);
+}
+
+/* People are square record sleeves: squares whatever the avatar renders inside the wrapper. */
+.lp-sleeve > span,
+.lp-sleeve img {
+  border-radius: 0;
 }
 
 /* Bars and meters (markup per #8 section 3.3 / 4.2) */

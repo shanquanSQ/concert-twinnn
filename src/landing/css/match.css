@@ -32,7 +32,7 @@
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: #f7f8f8;
+  background: var(--lp-text);
   box-shadow: var(--shadow-sm);
 }
 

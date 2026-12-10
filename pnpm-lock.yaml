@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/anton':
+        specifier: 5.3.1
+        version: 5.3.1
       '@gsap/react':
         specifier: ^2.1.2
         version: 2.1.2(gsap@3.15.1)(react@19.3.1)
@@ -50,6 +53,9 @@ importers:
         version: 8.4.2(@types/node@26.6.12)(jiti@2.7.0)
 
 packages:
+
+  '@fontsource/anton@5.3.1':
+    resolution: {integrity: sha512-pwBxmiujC534yqy9tn2AXtBTavn9tXFADurVOSJmcu6W3QFTNr4A9r+u/BP50dJBDljkByH+neXr7ISteKt0Fg==}
 
   '@gsap/react@2.1.2':
     resolution: {integrity: sha512-JqliybO1837UcgH2hVOM4VO+38APk3ECNrsuSM4MuXp+rbf+/2IG2K1YJiqfTcXQHH7XlA0m3ykniFYstfq0Iw==}
@@ -663,6 +669,8 @@ packages:
         optional: true
 
 snapshots:
+
+  '@fontsource/anton@5.3.1': {}
 
   '@gsap/react@2.1.2(gsap@3.15.1)(react@19.3.1)':
     dependencies:

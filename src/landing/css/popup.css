@@ -1,4 +1,5 @@
-/* "You're matched" popup: centred over wherever the user is scrolled. The entrance is transform-only CSS, so the card is
+/* "You're matched" popup: centred over wherever the user is scrolled, styled as a versus splash (twin on signal, wildcard
+   on wild). The entrance is transform-only CSS keyframes, so every part is opaque from its first frame and the card is
    readable even if animation never runs (reduced motion, stalled frames). */
 .lp-popup {
   position: fixed;
@@ -8,31 +9,30 @@
   place-items: center;
   padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
   overflow-y: auto;
-  background: rgb(8 9 10 / 0.5);
+  background: color-mix(in srgb, var(--color-bg) 82%, transparent);
 }
 .lp-popup__card {
   position: relative;
   display: grid;
   justify-items: center;
   gap: 0.75rem;
-  width: min(560px, 92vw);
+  width: min(560px, 92vw, 100%);
   padding: clamp(1.25rem, 4vw, 2rem);
   text-align: center;
-  border-radius: 12px;
   border: 1px solid var(--lp-border-strong);
   background: var(--lp-surface);
-  box-shadow: var(--shadow-md);
-  animation: lp-popup-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  box-shadow: var(--offset) var(--offset) 0 var(--lp-accent);
+  animation: lp-popup-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
-@keyframes lp-popup-in {
-  from {
-    transform: translateY(8px) scale(0.97);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lp-popup__card {
-    animation: none;
-  }
+.lp-popup__card > h3 {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 9vw, 3.5rem);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  rotate: -4deg;
+  animation: lp-popup-title 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) 0.04s both;
 }
 .lp-popup__card:focus {
   outline: none;
@@ -45,8 +45,7 @@
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border-radius: 8px;
-  font-size: 20px;
+  font-size: 22px;
   line-height: 1;
   color: var(--lp-muted);
 }
@@ -59,7 +58,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  gap: 0.75rem;
+  gap: 0.25rem;
   width: 100%;
   margin-block: 0.25rem;
 }
@@ -68,12 +67,93 @@
   align-content: start;
   justify-items: center;
   gap: 0.4rem;
-  padding: 1rem 0.75rem;
-  border-radius: 8px;
-  border: 1px solid var(--lp-border);
-  background: var(--lp-surface-2);
+  padding: 1rem var(--cut) 1rem 0.5rem;
+  background: var(--lp-accent);
+  color: var(--color-accent-fg);
+  clip-path: polygon(0 0, 100% 0, calc(100% - var(--cut)) 100%, 0 100%);
+  animation: lp-popup-peer-twin 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) 0.06s both;
 }
 .lp-popup__peer[data-kind='opposite'] {
-  border-style: dashed;
-  border-color: var(--lp-border-strong);
+  padding: 1rem 0.5rem 1rem var(--cut);
+  background: var(--lp-wild);
+  color: var(--color-wild-fg);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% 100%, 0 100%);
+  animation-name: lp-popup-peer-wild;
+  animation-delay: 0.1s;
+}
+.lp-popup__peer:only-child {
+  padding-inline: 0.75rem;
+  clip-path: none;
+}
+.lp-popup__peer .lp-label,
+.lp-popup__peer .text-muted {
+  color: inherit;
+}
+.lp-popup__peer .lp-label {
+  font-weight: 700;
+}
+.lp-popup__peer > p:nth-of-type(2) {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-weight: 400;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+.lp-popup__peer > p:last-child {
+  font-family: var(--font-display);
+  font-size: clamp(1.25rem, 5.5vw, 1.75rem);
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+}
+/* Avatars as square sleeves on an ink offset block. */
+.lp-popup__peer > span[aria-hidden],
+.lp-popup__peer > span[aria-hidden] img {
+  border-radius: 0;
+}
+.lp-popup__peer > span[aria-hidden] {
+  box-shadow: 4px 4px 0 var(--color-bg);
+}
+
+@keyframes lp-popup-in {
+  from {
+    transform: translateY(10px) scale(0.96);
+  }
+}
+@keyframes lp-popup-title {
+  from {
+    scale: 1.5;
+  }
+}
+@keyframes lp-popup-peer-twin {
+  from {
+    transform: translateX(-28px);
+  }
+}
+@keyframes lp-popup-peer-wild {
+  from {
+    transform: translateX(28px);
+  }
+}
+@keyframes lp-popup-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* Reduced motion (the OS setting or ?motion=reduce, flagged on <html> by index.html): a 0.12 s fade only. */
+@media (prefers-reduced-motion: reduce) {
+  .lp-popup__card > h3,
+  .lp-popup__peer {
+    animation: none;
+  }
+  .lp-popup__card {
+    animation: lp-popup-fade 0.12s linear;
+  }
+}
+:root[data-motion='reduce'] .lp-popup__card > h3,
+:root[data-motion='reduce'] .lp-popup__peer {
+  animation: none;
+}
+:root[data-motion='reduce'] .lp-popup__card {
+  animation: lp-popup-fade 0.12s linear;
 }

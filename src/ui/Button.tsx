@@ -3,9 +3,10 @@ import { cx } from './cx'
 
 type Props = ButtonHTMLAttributes<HTMLButtonElement> & { variant?: 'primary' | 'ghost' }
 
+// The fill lives on a skewed ::before so the block slants while the label stays upright.
 const variants = {
-  primary: 'bg-accent text-accent-fg hover:bg-accent/90',
-  ghost: 'border border-line text-fg hover:border-line-strong hover:bg-surface-2',
+  primary: 'text-accent-fg before:bg-accent hover:before:bg-fg',
+  ghost: 'text-fg before:border before:border-fg/70 hover:before:border-fg hover:before:bg-surface-2',
 }
 
 // The label/spinner/check parts and data-fx="press" are the hooks fx (runWithButton, setButtonState) animates.
@@ -15,7 +16,8 @@ export function Button({ variant = 'primary', className, children, type = 'butto
       type={type}
       data-fx="press"
       className={cx(
-        'relative inline-flex h-9 items-center justify-center rounded-md px-4 text-sm font-medium transition-colors disabled:opacity-50',
+        'relative isolate inline-flex h-9 items-center justify-center px-5 font-display text-[15px] tracking-wide uppercase disabled:opacity-50',
+        'before:absolute before:inset-0 before:-z-10 before:transition-colors before:content-[""] before:[transform:skewX(var(--slant))]',
         variants[variant],
         className,
       )}
