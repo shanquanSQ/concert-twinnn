@@ -1,13 +1,27 @@
-import { useMemo } from 'react'
+import { useMemo, type MouseEvent } from 'react'
 import type { Concert, Match, Persona } from '@/lib/types'
 import { getChatPreview } from '@/lib/data'
-import { Avatar } from '@/ui'
+import { LiveChat } from '@/chat/LiveChat'
+import { runWithButton } from '@/fx'
+import { Avatar, Button, Skeleton } from '@/ui'
 import { ChatPreview } from './ChatPreview'
 import { connections } from './format'
 
-type Props = { me: Persona; match: Match; concert: Concert; chatLive: boolean; chatKey: string }
+type Props = {
+  me: Persona
+  match: Match
+  concert: Concert
+  chatLive: boolean
+  chatKey: string
+  /** Logged-in persona; null shows the scripted preview. */
+  session: string | null
+  /** Whether the session persona is going to `concert` (null while unknown). */
+  going: boolean | null
+  onJoin: () => Promise<void>
+  focusChat: number
+}
 
-export function ProfilePanel({ me, match, concert, chatLive, chatKey }: Props) {
+export function ProfilePanel({ me, match, concert, chatLive, chatKey, session, going, onJoin, focusChat }: Props) {
   const lines = useMemo(() => getChatPreview(match, concert), [match, concert])
   const facts: [string, string][] = [
     ['Located close to', match.city],
@@ -50,7 +64,20 @@ export function ProfilePanel({ me, match, concert, chatLive, chatKey }: Props) {
         </ul>
       </div>
 
-      <ChatPreview key={chatKey} lines={lines} start={chatLive} name={match.displayName} />
+      {!session ? (
+        <ChatPreview key={chatKey} lines={lines} start={chatLive} name={match.displayName} />
+      ) : going ? (
+        <LiveChat concertSlug={concert.slug} peer={match.handle} name={match.displayName} focus={focusChat} />
+      ) : going === false ? (
+        <div className="lp-chat flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted">Go to {concert.artistName} to chat with {match.displayName}.</p>
+          <Button onClick={(e: MouseEvent<HTMLButtonElement>) => runWithButton(e.currentTarget, onJoin).catch(() => {})}>
+            I'm going
+          </Button>
+        </div>
+      ) : (
+        <Skeleton className="h-40 w-full" />
+      )}
     </div>
   )
 }
