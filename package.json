@@ -12,7 +12,8 @@
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "size": "node scripts/size.mjs",
-    "mock:gen": "node scripts/gen-mock.ts"
+    "mock:gen": "node scripts/gen-mock.ts",
+    "seed:gen": "node scripts/gen-seed.ts"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
