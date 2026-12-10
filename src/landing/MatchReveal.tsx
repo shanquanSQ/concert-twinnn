@@ -55,7 +55,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const isError = status === 'error'
   const runId = `${key}#${play}`
   // Relay: the popup cuts in first; the chart reveals once it is closed (or never expected, as on Replay) and in view.
-  const popupExpected = live && twins.length > 0 && replayRun !== runId
+  const popupExpected = live && !!concert && twins.length > 0 && replayRun !== runId
   const canReveal = live && (!popupExpected || closedRun === runId)
   const inView = useInView(root, { amount: 0.15 })
   const revealing = live && revealRun === runId
