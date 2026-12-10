@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "deploy": "pnpm build && pnpm dlx wrangler@4 deploy",
     "typecheck": "tsc --noEmit",
     "preview": "vite preview",
     "size": "node scripts/size.mjs",
