@@ -2,6 +2,7 @@ import { useRef, useState, type KeyboardEvent } from 'react'
 import type { Concert, Match, Persona } from '@/lib/types'
 import { revealMatches, shake, useGSAP } from '@/fx'
 import { Button, Skeleton } from '@/ui'
+import { MatchedPopup } from './MatchedPopup'
 import { MatchRowBody } from './MatchRow'
 import { ProfilePanel } from './ProfilePanel'
 
@@ -21,6 +22,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const root = useRef<HTMLElement>(null)
   const errorRef = useRef<HTMLDivElement>(null)
   const [doneRun, setDoneRun] = useState<string | null>(null)
+  const [closedRun, setClosedRun] = useState<string | null>(null)
   const [picked, setPicked] = useState<{ key: string; handle: string } | null>(null)
 
   const key = matches?.key ?? ''
@@ -70,89 +72,96 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
     },
   })
 
+  const showPopup = live && doneRun === runId && closedRun !== runId && twins.length > 0
+
   return (
-    <section ref={root} data-fx-reveal className="lp-reveal grid gap-4 lg:grid-cols-[340px_1fr]">
-      <aside data-fx-part="rail" className="rounded-lg border border-line bg-surface-1 grid content-start gap-3 p-4">
-        <header data-fx-part="rail-head" className="flex items-start justify-between gap-3">
-          <div>
-            <p className="lp-label">Matched audio twin</p>
-            <h2 className="text-lg font-semibold leading-snug">
-              Your audio twins at {concert?.artistName ?? '…'}
-            </h2>
-          </div>
-          {live && (
-            <Button variant="ghost" onClick={onReplay}>
-              Replay
-            </Button>
-          )}
-        </header>
-
-        {status === 'loading' && <RailSkeleton />}
-
-        {isError && (
-          <div ref={errorRef} role="alert" className="lp-error grid gap-2 text-sm">
-            <p>Couldn't load your twins for this show.</p>
-            <Button variant="ghost" onClick={onRetry}>
-              Retry
-            </Button>
-          </div>
-        )}
-
-        {status === 'ready' && list.length === 0 && (
-          <p className="text-sm text-muted">No twins at this show yet. Try another concert.</p>
-        )}
-
-        {twins.length > 0 && (
-          <ol className="grid gap-2">
-            {twins.map((m) => (
-              <li key={m.handle} data-fx-match="twin" data-rank={m.rank} className="lp-row" {...rowProps(m)}>
-                {m.rank === 1 && <i data-fx-part="glow" className="lp-glow" aria-hidden />}
-                <MatchRowBody match={m} locked={locked} />
-              </li>
-            ))}
-          </ol>
-        )}
-
-        {opposite && (
-          <>
-            <div data-fx-part="wild-label" className="lp-label mt-2">
-              Wildcard - your audio opposite
+    <div id="lp-match" className="relative">
+      <section ref={root} data-fx-reveal className="lp-reveal grid gap-4 lg:grid-cols-[340px_1fr]">
+        <aside data-fx-part="rail" className="rounded-lg border border-line bg-surface-1 grid content-start gap-3 p-4">
+          <header data-fx-part="rail-head" className="flex items-start justify-between gap-3">
+            <div>
+              <p className="lp-label">Matched audio twin</p>
+              <h2 className="text-lg font-semibold leading-snug">
+                Your audio twins at {concert?.artistName ?? '…'}
+              </h2>
             </div>
-            <div key={opposite.handle} data-fx-match="opposite" data-rank={opposite.rank} className="lp-opposite" {...rowProps(opposite)}>
-              <div className="fx-flip">
-                <div className="fx-flip__inner" data-fx-part="flip">
-                  <div className="fx-flip__face fx-flip__face--profile lp-row lp-row--face">
-                    <MatchRowBody match={opposite} locked={locked} />
-                  </div>
-                  <div className="fx-flip__face fx-flip__face--cover lp-cover" aria-hidden="true">
-                    ?
+            {live && (
+              <Button variant="ghost" onClick={onReplay}>
+                Replay
+              </Button>
+            )}
+          </header>
+
+          {status === 'loading' && <RailSkeleton />}
+
+          {isError && (
+            <div ref={errorRef} role="alert" className="lp-error grid gap-2 text-sm">
+              <p>Couldn't load your twins for this show.</p>
+              <Button variant="ghost" onClick={onRetry}>
+                Retry
+              </Button>
+            </div>
+          )}
+
+          {status === 'ready' && list.length === 0 && (
+            <p className="text-sm text-muted">No twins at this show yet. Try another concert.</p>
+          )}
+
+          {twins.length > 0 && (
+            <ol className="grid gap-2">
+              {twins.map((m) => (
+                <li key={m.handle} data-fx-match="twin" data-rank={m.rank} className="lp-row" {...rowProps(m)}>
+                  {m.rank === 1 && <i data-fx-part="glow" className="lp-glow" aria-hidden />}
+                  <MatchRowBody match={m} locked={locked} />
+                </li>
+              ))}
+            </ol>
+          )}
+
+          {opposite && (
+            <>
+              <div data-fx-part="wild-label" className="lp-label mt-2">
+                Wildcard - your audio opposite
+              </div>
+              <div key={opposite.handle} data-fx-match="opposite" data-rank={opposite.rank} className="lp-opposite" {...rowProps(opposite)}>
+                <div className="fx-flip">
+                  <div className="fx-flip__inner" data-fx-part="flip">
+                    <div className="fx-flip__face fx-flip__face--profile lp-row lp-row--face">
+                      <MatchRowBody match={opposite} locked={locked} />
+                    </div>
+                    <div className="fx-flip__face fx-flip__face--cover lp-cover" aria-hidden="true">
+                      ?
+                    </div>
                   </div>
                 </div>
               </div>
-            </div>
-          </>
-        )}
-      </aside>
+            </>
+          )}
+        </aside>
 
-      <article data-fx-part="panel" className="rounded-lg border border-line bg-surface-1 p-5">
-        {status === 'loading' && <PanelSkeleton />}
-        {ready && locked && (
-          <div className="grid h-full place-content-center gap-2 py-10 text-center">
-            <p className="text-lg font-semibold">{list.length} people with your taste are going.</p>
-            <p className="text-sm text-muted">They stay anonymous until you press "I'm going".</p>
-          </div>
-        )}
-        {live && me && concert && selected && (
-          <ProfilePanel
-            me={me}
-            match={selected}
-            concert={concert}
-            chatLive={doneRun === runId}
-            chatKey={`${runId}:${selected.handle}`}
-          />
-        )}
-      </article>
-    </section>
+        <article data-fx-part="panel" className="rounded-lg border border-line bg-surface-1 p-5">
+          {status === 'loading' && <PanelSkeleton />}
+          {ready && locked && (
+            <div className="grid h-full place-content-center gap-2 py-10 text-center">
+              <p className="text-lg font-semibold">{list.length} people with your taste are going.</p>
+              <p className="text-sm text-muted">They stay anonymous until you press "I'm going".</p>
+            </div>
+          )}
+          {live && me && concert && selected && (
+            <ProfilePanel
+              me={me}
+              match={selected}
+              concert={concert}
+              chatLive={doneRun === runId}
+              chatKey={`${runId}:${selected.handle}`}
+            />
+          )}
+        </article>
+      </section>
+      {showPopup && concert && (
+        <MatchedPopup twin={twins[0]} artist={concert.artistName} onClose={() => setClosedRun(runId)} />
+      )}
+    </div>
   )
 }
 
