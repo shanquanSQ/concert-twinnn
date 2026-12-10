@@ -32,7 +32,36 @@ export function cleanTimeline(): gsap.core.Timeline {
 // Hidden tab: jump to the end. Deferred a microtask so a caller can still .call() into the timeline first.
 export function finalize<T extends gsap.core.Animation>(a: T): T {
   if (document.hidden) queueMicrotask(() => a.progress(1))
+  else backstop(a)
   return a
+}
+
+/**
+ * Plain-timer safety net: GSAP's ticker runs on requestAnimationFrame, which a headless capture or a starved tab can
+ * stall, leaving an effect frozen in its start state (hidden content, 0% counters). Once the animation should be over,
+ * jump it to the end. Deferred a microtask so callers can still add a delay or pause it; a paused or killed animation
+ * is left alone (call again when it is played).
+ */
+export function backstop<T extends gsap.core.Animation>(a: T, slack = 0.25): T {
+  queueMicrotask(() => {
+    if (a.paused() || !a.parent) return
+    const left = a.parent === gsap.globalTimeline ? a.endTime() - gsap.globalTimeline.time() : a.totalDuration()
+    setTimeout(() => { if (a.parent && a.progress() < 1) a.progress(1) }, (Math.max(0, left) + slack) * 1000)
+  })
+  return a
+}
+
+// Entrances (hero, sections, first bar draw) that are still running; the popup settles them so nothing animates under it.
+const entrances = new Set<gsap.core.Animation>()
+export function entrance<T extends gsap.core.Animation>(a: T): T {
+  entrances.add(a)
+  return a
+}
+export function settleEntrances(): void {
+  entrances.forEach((a) => {
+    if (a.parent && !a.paused() && a.progress() < 1) a.progress(1)
+    if (!a.parent || a.progress() >= 1) entrances.delete(a)
+  })
 }
 
 // Rest rotation from CSS (stickers sit tilted); tweens land on it so clearing the inline style does not jump.

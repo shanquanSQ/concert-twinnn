@@ -100,12 +100,3 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-/* Loops are CSS keyframes on elements GSAP never tweens. */
-@keyframes ui-spin { to { rotate: 360deg; } }
-@keyframes ui-pulse { 50% { opacity: 0.5; } }
-.ui-spin { animation: ui-spin 0.7s linear infinite; }
-.ui-pulse { animation: ui-pulse 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) {
-  .ui-pulse { animation: none; }
-}

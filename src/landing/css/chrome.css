@@ -153,6 +153,12 @@ html {
   flex: none;
   color: var(--color-accent);
 }
+/* Fixed width, so swapping "I'm going" for "Replay" never shifts the read-out beside it. */
+.lp-player__action {
+  display: flex;
+  justify-content: center;
+  min-width: 8.5rem;
+}
 .lp-player__range {
   display: flex;
   align-items: center;

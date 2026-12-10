@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from 'react'
 import { gsap, isReduced, useGSAP } from './gsap'
+import { backstop, entrance } from './kit'
 import { heroIntro, slashIn } from './moves'
 import { D, DIST, E, S } from './tokens'
 
@@ -77,11 +78,12 @@ function onScreen(el: Element): boolean {
 
 /**
  * Entrance director: the hero intro (MX-01) first, then the [data-fx-enter] sections already on screen (MX-02),
- * then later sections as they scroll in. Sections that wait are held in their start state (opacity, not visibility,
- * so keyboard focus still reaches them; focusing scrolls them in, which plays them).
+ * then later sections as they scroll in. A later section keeps its final state until it touches the viewport (so a
+ * page that is never scrolled, or a full-page capture, shows everything); from then it is held in its start state
+ * (opacity, not visibility, so keyboard focus still reaches it) until it is 15% in view, when it plays.
  */
 export function useEnter(scope: RefObject<HTMLElement | null>, deps: unknown[] = []): void {
-  useGSAP(() => {
+  useGSAP((_ctx, contextSafe) => {
     const root = scope.current
     if (!root) return
     const hero = root.matches('[data-fx-hero]') ? root : root.querySelector<HTMLElement>('[data-fx-hero]')
@@ -97,16 +99,24 @@ export function useEnter(scope: RefObject<HTMLElement | null>, deps: unknown[] =
     }
 
     const now = sections.map((el) => isReduced() || onScreen(el))
-    if (playHero) heroIntro(hero).call(seen(hero))
+    if (playHero) entrance(heroIntro(hero).call(seen(hero)))
     const stops: (() => void)[] = []
     let k = 0
     sections.forEach((el, i) => {
-      const tl = slashIn(el).call(seen(el))
-      if (now[i]) { tl.delay((playHero ? 0.3 : 0) + k++ * 0.1); return }
-      tl.pause()
-      let stop = () => {}
-      stop = watch(el, ENTER_AT, (v) => { if (v && tl.paused()) { stop(); tl.play() } })
-      stops.push(() => stop())
+      if (now[i]) { entrance(slashIn(el).call(seen(el))).delay((playHero ? 0.3 : 0) + k++ * 0.1); return }
+      let tl: gsap.core.Timeline | null = null
+      let stopArm = () => {}
+      let stopPlay = () => {}
+      // Built lazily (building applies the start state), inside the hook's context so an unmount still reverts it.
+      const arm = contextSafe!(() => { tl ??= entrance(slashIn(el).call(seen(el)).pause()) })
+      const play = () => {
+        stopArm(); stopPlay()
+        arm()
+        if (tl?.paused()) backstop(tl.play())
+      }
+      stopArm = watch(el, 0, (v) => { if (v) { stopArm(); arm() } })
+      stopPlay = watch(el, ENTER_AT, (v) => { if (v) play() })
+      stops.push(() => { stopArm(); stopPlay() })
     })
     return () => stops.forEach((s) => s())
   }, { scope, dependencies: deps })

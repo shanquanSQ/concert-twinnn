@@ -334,7 +334,8 @@ export function LandingPage({ onViewed }: Props) {
         />
       </section>
 
-      <div data-fx-enter>
+      {/* No data-fx-enter: the chart slam (MX-08) is this section's entrance; a slash-in would tween the same header. */}
+      <div>
         <MatchReveal
           me={me}
           concert={goingConcert}

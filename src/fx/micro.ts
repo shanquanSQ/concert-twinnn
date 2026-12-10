@@ -1,10 +1,11 @@
 import { gsap, isReduced } from './gsap'
+import { backstop } from './kit'
 import { D, DIST, E, SCALE } from './tokens'
 
 export type ButtonState = 'idle' | 'loading' | 'success' | 'error'
 
 const noop = (): gsap.core.Tween => gsap.to({}, { duration: 0 })
-const finalize = <T extends gsap.core.Animation>(a: T): T => (document.hidden ? (a.progress(1), a) : a)
+const finalize = <T extends gsap.core.Animation>(a: T): T => (document.hidden ? (a.progress(1), a) : backstop(a))
 
 // Clear the inline transform only once nothing else (hover lift, another press) still holds it off rest.
 export function settle(el: Element): void {
@@ -131,7 +132,7 @@ export async function runWithButton<T>(
   try {
     const value = await action()
     spin.kill()
-    await setButtonState(btn, 'success').then(() => gsap.to({}, { duration: successHold }))
+    await setButtonState(btn, 'success').then(() => backstop(gsap.to({}, { duration: successHold })))
     setButtonState(btn, 'idle')
     return value
   } catch (err) {

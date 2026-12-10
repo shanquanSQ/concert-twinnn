@@ -1,6 +1,6 @@
 import { gsap, isReduced } from './gsap'
 import { countTo } from './count'
-import { cleanTimeline, finalize, part, parts, restRotation, some } from './kit'
+import { cleanTimeline, finalize, part, parts, restRotation, settleEntrances, some } from './kit'
 import { D, E, S } from './tokens'
 
 const fade = (tl: gsap.core.Timeline, el: Element) =>
@@ -158,6 +158,8 @@ export function cutIn<T>(text: string, work: Promise<T>): Promise<T> {
  * data-fx-num: from 0, or falling from 100 inside a [data-fx-tone="wild"] / [data-fx-match="opposite"] field; stickers pop.
  */
 export function popupFx(popup: HTMLElement): gsap.core.Timeline {
+  // Nothing animates under the popup: entrances still running land on their final state now.
+  settleEntrances()
   const tl = cleanTimeline()
   const pcts = parts(popup, 'pct').slice(0, 2)
   pcts.forEach((pct) => {
