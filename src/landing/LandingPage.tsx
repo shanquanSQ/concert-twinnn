@@ -109,7 +109,7 @@ export function LandingPage() {
   const goingConcert = concertList?.find((c) => c.slug === going)
 
   return (
-    <div ref={root} className="lp mx-auto grid w-full grid-cols-1 max-w-[1280px] gap-6 px-4 py-6 sm:px-6">
+    <div ref={root} className="lp mx-auto grid w-full grid-cols-1 max-w-[1280px] gap-6 overflow-x-clip px-4 py-6 sm:px-6">
       <div data-fx-enter>
         <Hero />
       </div>
