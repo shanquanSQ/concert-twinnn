@@ -1,7 +1,10 @@
+import { useRef, useState, type ChangeEvent } from 'react'
 import type { Session } from '@/lib/auth'
+import { AVATAR_ACCEPT, uploadAvatar } from '@/lib/profile'
 import type { Persona } from '@/lib/types'
 import { Avatar, Chip, Skeleton } from '@/ui'
 import { TasteBars } from './TasteBars'
+import { TasteSync } from './TasteSync'
 
 type Props = {
   personas: Persona[] | null
@@ -13,7 +16,8 @@ type Props = {
   onProfileChanged: () => void
 }
 
-export function YouSection({ personas, me, session, onSwitch }: Props) {
+export function YouSection({ personas, me, session, onSwitch, onProfileChanged }: Props) {
+  const own = !!me && session?.handle === me.handle
   const label = session ? 'Logged in as' : 'Viewing as'
   return (
     <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
@@ -38,7 +42,11 @@ export function YouSection({ personas, me, session, onSwitch }: Props) {
 
         {me ? (
           <div className="flex items-center gap-4">
-            <Avatar handle={me.handle} name={me.displayName} size={64} />
+            {own ? (
+              <AvatarUpload key={me.handle} me={me} onProfileChanged={onProfileChanged} />
+            ) : (
+              <Avatar handle={me.handle} name={me.displayName} size={64} src={me.avatarUrl} />
+            )}
             <div className="min-w-0">
               <h2 className="truncate text-xl font-semibold">{me.displayName}</h2>
               <p className="text-sm text-muted">{me.city}</p>
@@ -75,8 +83,53 @@ export function YouSection({ personas, me, session, onSwitch }: Props) {
 
       <div>
         <h3 className="mb-3 font-semibold">Your taste</h3>
-        {me ? <TasteBars dims={me.dims} vectorKey={me.handle} /> : <Skeleton className="h-64 w-full" />}
+        {me ? (
+          // The key includes the values so the bars also morph after a re-sync.
+          <TasteBars dims={me.dims} vectorKey={`${me.handle}:${me.dims.map((d) => d.value).join()}`} />
+        ) : (
+          <Skeleton className="h-64 w-full" />
+        )}
+        {me && own && <TasteSync key={me.handle} onRepeat={me.onRepeat} onProfileChanged={onProfileChanged} />}
       </div>
+    </div>
+  )
+}
+
+function AvatarUpload({ me, onProfileChanged }: { me: Persona; onProfileChanged: () => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const upload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    setBusy(true)
+    setError(null)
+    uploadAvatar(file)
+      .then(onProfileChanged, (err: Error) => setError(err.message))
+      .finally(() => setBusy(false))
+  }
+
+  return (
+    <div className="grid justify-items-start gap-1">
+      <button
+        type="button"
+        data-fx="press"
+        aria-label="Upload avatar"
+        title="Upload avatar"
+        disabled={busy}
+        className="rounded-full disabled:opacity-50"
+        onClick={() => input.current?.click()}
+      >
+        <Avatar handle={me.handle} name={me.displayName} size={64} src={me.avatarUrl} />
+      </button>
+      <input ref={input} type="file" accept={AVATAR_ACCEPT} hidden onChange={upload} />
+      {error && (
+        <p role="alert" className="lp-error max-w-32 text-xs">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

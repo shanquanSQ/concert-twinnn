@@ -20,7 +20,7 @@ export function ProfilePanel({ me, match, concert, chatLive, chatKey }: Props) {
   return (
     <div className="grid gap-5">
       <div className="flex items-center gap-4">
-        <Avatar handle={match.handle} name={match.displayName} size={64} />
+        <Avatar handle={match.handle} name={match.displayName} size={64} src={match.avatarUrl} />
         <div className="min-w-0">
           <p className="lp-label">{match.kind === 'twin' ? `Audio twin #${match.rank}` : 'Your audio opposite'}</p>
           <h3 className="truncate text-xl font-semibold">{match.displayName}</h3>

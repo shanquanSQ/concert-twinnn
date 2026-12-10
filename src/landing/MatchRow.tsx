@@ -14,7 +14,7 @@ export function MatchRowBody({ match, locked }: { match: Match; locked: boolean 
           ◎
         </span>
         <span className="lp-avatar block" data-fx-part="avatar">
-          <Avatar handle={match.handle} name={match.displayName} size={40} />
+          <Avatar handle={match.handle} name={match.displayName} size={40} src={match.avatarUrl} />
         </span>
       </span>
       <span className="relative min-w-0">
