@@ -78,7 +78,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const showPopup = live && doneRun === runId && closedRun !== runId && twins.length > 0
 
   return (
-    <div id="lp-match" className="relative">
+    <div id="lp-match" className="relative scroll-mt-14">
       <section ref={root} data-fx-reveal className="lp-reveal grid gap-4 lg:grid-cols-[340px_1fr]">
         <aside data-fx-part="rail" className="rounded-lg border border-line bg-surface-1 grid content-start gap-3 p-4">
           <header data-fx-part="rail-head" className="flex items-start justify-between gap-3">

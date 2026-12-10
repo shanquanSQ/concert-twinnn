@@ -166,6 +166,8 @@
   min-width: 3ch;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  /* fx's layout containment drops the text baseline, which sinks the "%" beside the number. */
+  contain: none;
 }
 
 /* Concert cards */

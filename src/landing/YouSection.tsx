@@ -9,7 +9,7 @@ export function YouSection({ personas, me, onSwitch }: Props) {
     <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
       <div className="grid content-start gap-4">
         <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Viewing as">
-          <span className="lp-label mr-1">Viewing as</span>
+          <span className="lp-label w-full">Viewing as</span>
           {personas?.map((p) => (
             <button
               key={p.handle}
