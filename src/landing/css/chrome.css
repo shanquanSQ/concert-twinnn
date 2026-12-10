@@ -151,6 +151,7 @@ html {
 }
 .lp-player .fx-eq {
   flex: none;
+  color: var(--color-accent);
 }
 .lp-player__range {
   display: flex;

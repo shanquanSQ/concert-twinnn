@@ -39,6 +39,7 @@
 .lp-show__offset {
   position: absolute;
   inset: 0;
+  visibility: hidden;
   background: var(--color-line-strong);
 }
 .lp-show__art {

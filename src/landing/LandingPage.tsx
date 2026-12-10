@@ -258,8 +258,8 @@ export function LandingPage({ onViewed }: Props) {
       loadPersona(h)
     }
     const tl = youBand.current ? sweep(youBand.current) : null
-    if (tl && tl.progress() < 1 && tl.duration() > 0.18) {
-      tl.call(swap, undefined, 0.18)
+    if (tl && tl.progress() < 1) {
+      tl.call(swap, undefined, 'swap')
       tl.eventCallback('onInterrupt', swap)
     } else swap()
   }

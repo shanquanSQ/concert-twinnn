@@ -69,7 +69,6 @@
   inset: 0;
   border: 1px solid var(--color-line-strong);
   transform: skewX(var(--slant));
-  transition: background-color 0.15s, border-color 0.15s;
 }
 .lp-switch:hover {
   color: var(--color-fg);
