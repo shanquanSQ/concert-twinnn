@@ -270,13 +270,9 @@
   box-shadow: 0 0 0 2px var(--color-accent);
   opacity: 0.35;
 }
+/* fx (motion.css) owns the flash layer's colour and visibility; this only stacks it above the row. */
 .lp-flash {
-  position: absolute;
-  inset: 0;
   z-index: 3;
-  pointer-events: none;
-  background: var(--color-fg);
-  opacity: 0;
 }
 
 /* B-side: the wildcard card */

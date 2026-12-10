@@ -16,6 +16,7 @@
   pointer-events: none;
   transform-origin: 100% 50%;
   transform: scaleX(0);
+  visibility: hidden;
   background: var(--color-accent);
 }
 
