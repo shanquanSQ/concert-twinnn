@@ -22,12 +22,12 @@ export function Avatar({ handle, name, size = 40, className }: Props) {
   return (
     <span
       aria-hidden
-      className={cx('inline-grid shrink-0 place-items-center rounded-full font-semibold text-white/90 select-none', className)}
+      className={cx('inline-grid shrink-0 place-items-center rounded-full font-medium text-white/85 select-none', className)}
       style={{
         width: size,
         height: size,
         fontSize: size * 0.36,
-        backgroundImage: `linear-gradient(135deg, hsl(${a} 70% 45%), hsl(${b} 75% 30%))`,
+        backgroundImage: `linear-gradient(135deg, hsl(${a} 22% 36%), hsl(${b} 18% 22%))`,
       }}
     >
       {initials(handle, name)}

@@ -87,7 +87,7 @@ function Stage({ revealKey, matches, onDone }: { revealKey: string; matches: Mat
           {rows.map((m) => (
             <li key={m.handle} data-fx-match="twin" data-rank={m.rank} data-fx="press" className="relative rounded-md border border-line bg-surface-2 p-3">
               {m.rank === 1 && (
-                <i data-fx-part="glow" aria-hidden className="pointer-events-none absolute inset-0 rounded-md opacity-40" style={{ boxShadow: '0 0 0 1px var(--color-accent), 0 0 24px var(--color-accent-soft)' }} />
+                <i data-fx-part="glow" aria-hidden className="pointer-events-none absolute inset-0 rounded-md opacity-40" style={{ boxShadow: '0 0 0 1px var(--color-accent)' }} />
               )}
               <Row m={m} />
             </li>
