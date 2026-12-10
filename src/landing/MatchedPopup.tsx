@@ -57,7 +57,7 @@ function Peer({ label, match }: { label: string; match: Match }) {
   return (
     <div className="lp-popup__peer" data-kind={match.kind}>
       <p className="lp-label">{label}</p>
-      <Avatar handle={match.handle} name={match.displayName} size={72} />
+      <Avatar handle={match.handle} name={match.displayName} size={72} src={match.avatarUrl} />
       <p className="w-full truncate text-base font-semibold">{match.displayName}</p>
       <p className="text-sm text-muted">{match.city}</p>
       <p className="text-lg font-medium tabular-nums">{match.matchPct}% match</p>

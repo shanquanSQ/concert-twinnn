@@ -1,6 +1,6 @@
 import { cx } from './cx'
 
-type Props = { handle: string; name?: string; size?: number; className?: string }
+type Props = { handle: string; name?: string; size?: number; className?: string; src?: string | null }
 
 function hash(s: string): number {
   let h = 2166136261
@@ -14,15 +14,15 @@ function initials(handle: string, name?: string): string {
   return chars.toUpperCase()
 }
 
-/** Deterministic gradient + initials from the handle: no image, no network. */
-export function Avatar({ handle, name, size = 40, className }: Props) {
+/** Deterministic gradient + initials from the handle; an uploaded image, if any, is drawn over them. */
+export function Avatar({ handle, name, size = 40, className, src }: Props) {
   const h = hash(handle)
   const a = h % 360
   const b = (a + 40 + ((h >> 9) % 80)) % 360
   return (
     <span
       aria-hidden
-      className={cx('inline-grid shrink-0 place-items-center rounded-full font-medium text-white/85 select-none', className)}
+      className={cx('relative inline-grid shrink-0 place-items-center rounded-full font-medium text-white/85 select-none', className)}
       style={{
         width: size,
         height: size,
@@ -31,6 +31,7 @@ export function Avatar({ handle, name, size = 40, className }: Props) {
       }}
     >
       {initials(handle, name)}
+      {src && <img src={src} alt="" decoding="async" className="absolute inset-0 size-full rounded-full object-cover" />}
     </span>
   )
 }
