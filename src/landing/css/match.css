@@ -36,8 +36,10 @@
   position: relative;
   display: inline-block;
   margin-top: 0.35rem;
-  padding: 0.3rem 0.9rem 0.2rem 0.5rem;
+  /* Even side padding and a little leading: the skewed slab's top-left corner sits inward, so a wrapped title needs room. */
+  padding: 0.3rem 0.9rem 0.2rem;
   font-size: var(--text-d2);
+  line-height: 0.95;
   color: var(--color-bg);
   overflow-wrap: anywhere;
 }
@@ -75,7 +77,6 @@
   transform: skewX(var(--slant));
   border: 2px solid var(--color-wild);
   background: transparent;
-  transition: background-color 0.14s;
 }
 .lp-wild[aria-checked='true'] {
   color: var(--color-wild-fg);
@@ -130,7 +131,6 @@
   border-bottom: 1px solid var(--color-line);
   border-radius: 0;
   background: transparent;
-  transition: background-color 0.14s;
 }
 .lp-chart .lp-row:hover {
   background: var(--color-surface-2);
@@ -389,10 +389,3 @@
   visibility: visible;
 }
 
-
-@media (prefers-reduced-motion: reduce) {
-  .lp-wild::before,
-  .lp-chart .lp-row {
-    transition: none;
-  }
-}

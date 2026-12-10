@@ -2,7 +2,7 @@ import './css/reveal.css'
 import { gsap, isReduced } from './gsap'
 import { countTo } from './count'
 import { flat, readV } from './bars'
-import { clearEls, part } from './kit'
+import { backstop, clearEls, entrance, part } from './kit'
 import { pop } from './micro'
 import { flash, popSticker } from './moves'
 import { D, E, S, SLANT } from './tokens'
@@ -64,10 +64,12 @@ export function unlockProfile(row: HTMLElement): gsap.core.Timeline {
   const glyph = part('glyph')
   const avatar = part('avatar')
   // The screen's CSS hides redact and glyph at rest (unlocked); fx shows them only for the unlock.
+  // Two tweened parts per row (redaction wipe, name slide); the glyph-to-avatar swap is one cut, which keeps the
+  // chart slam's repaints down (six rows unlock within a second).
   tl.fromTo(redact, { autoAlpha: 1, scaleX: 1, transformOrigin: '100% 50%' }, { scaleX: 0, duration: 0.3, ease: E.inOut }, 0)
+  if (glyph) tl.fromTo(glyph, { autoAlpha: 1 }, { autoAlpha: 0, duration: 0, immediateRender: true }, 0.36)
+  if (avatar) tl.fromTo(avatar, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0, immediateRender: true }, 0.36)
   if (name) tl.fromTo(name, { autoAlpha: 0, x: -4 }, { autoAlpha: 1, x: 0, duration: D.base, ease: E.out }, 0.36)
-  if (glyph) tl.fromTo(glyph, { autoAlpha: 1, scale: 1 }, { autoAlpha: 0, scale: 0.8, duration: 0.16, ease: E.in }, 0.36)
-  if (avatar) tl.fromTo(avatar, { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: D.base, ease: E.pop }, 0.44)
   tl.set([redact, name, glyph, avatar].filter(Boolean), { clearProps: 'transform,opacity,visibility' })
   return tl
 }
@@ -235,6 +237,8 @@ export function revealMatches(container: HTMLElement, opts: RevealOpts): gsap.co
 
   if (hidden) tl.progress(1)
   else {
+    // A popup opened mid-slam lands it on its final state (nothing animates under the popup).
+    backstop(entrance(tl))
     window.addEventListener('pointerdown', onSkip, skipOpts)
     window.addEventListener('keydown', onSkip, skipOpts)
   }

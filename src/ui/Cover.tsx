@@ -3,9 +3,10 @@ import type { ReactNode } from 'react'
 type Props = { seed: string; size?: number; label?: string; className?: string }
 
 // [background, ink] token pairs. Each motif draws in currentColor over the background.
+// Never signal or wild: those mean twin and wildcard everywhere else.
 const PAIRS = [
-  ['--color-accent', '--color-bg'],
-  ['--color-wild', '--color-bg'],
+  ['--color-c-rose', '--color-bg'],
+  ['--color-c-petrol', '--color-fg'],
   ['--color-c-petrol', '--color-c-mustard'],
   ['--color-c-mustard', '--color-bg'],
   ['--color-c-rose', '--color-c-petrol'],

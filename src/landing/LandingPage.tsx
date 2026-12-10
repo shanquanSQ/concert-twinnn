@@ -49,6 +49,7 @@ export function LandingPage({ onViewed }: Props) {
   const [matches, setMatches] = useState<MatchesState | null>(null)
   const [armed, setArmed] = useState(AUTOPLAY)
   const [play, setPlay] = useState(0)
+  const [summon, setSummon] = useState(0)
 
   useEnter(root)
 
@@ -200,6 +201,7 @@ export function LandingPage({ onViewed }: Props) {
         setMatches({ key, status: 'ready', list })
         setArmed(true)
         setPlay((n) => n + 1)
+        setSummon((n) => n + 1)
         document.getElementById('lp-match')?.scrollIntoView({ behavior: isReduced() ? 'auto' : 'smooth', block: 'start' })
       },
       (err) => {
@@ -334,13 +336,16 @@ export function LandingPage({ onViewed }: Props) {
         />
       </section>
 
-      <div data-fx-enter>
+      {/* No data-fx-enter: the chart slam (MX-08) is this section's entrance; a slash-in would tween the same header. */}
+      <div>
         <MatchReveal
           me={me}
           concert={goingConcert}
           matches={matches}
           armed={armed}
           play={play}
+          summon={summon}
+          onArm={() => setArmed(true)}
           onRetry={onRetry}
           onReplay={onReplay}
           onSayHi={onSayHi}

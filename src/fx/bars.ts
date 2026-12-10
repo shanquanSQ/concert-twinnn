@@ -1,5 +1,6 @@
 import { gsap, isReduced } from './gsap'
 import { countTo } from './count'
+import { backstop, entrance } from './kit'
 import { D, E } from './tokens'
 
 // Last settled value per bar / label; a missing entry means "first draw" (from 0).
@@ -73,5 +74,5 @@ export function morphBars(container: Element): gsap.core.Timeline {
     tween.eventCallback('onComplete', () => { write?.(); settled.set(el, to); counting.delete(el) })
     tl.add(tween, start + i * each)
   })
-  return tl
+  return backstop(entrance(tl))
 }
