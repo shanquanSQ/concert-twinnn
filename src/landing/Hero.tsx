@@ -17,7 +17,13 @@ export function Hero() {
       <div className="lp-hero__copy">
         <p className="lp-label">Your next show, together</p>
         <h1 className="lp-hero__title">MATCHED AUDIO TWIN</h1>
-        <p className="lp-hero__sub">The people at your next show who hear music the way you do.</p>
+        <p className="lp-hero__sub">
+          Matched on your music taste: your most similar listener, plus your least similar as a wildcard.
+        </p>
+        <div className="lp-range">
+          <span>Twin · Most similar</span>
+          <span>Wildcard · Least similar</span>
+        </div>
       </div>
     </header>
   )

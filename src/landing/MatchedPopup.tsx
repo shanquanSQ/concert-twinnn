@@ -25,7 +25,6 @@ export function MatchedPopup({ twin, opposite, artist, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="lp-popup-title"
-        aria-describedby="lp-popup-desc"
         tabIndex={-1}
         className="lp-popup__card"
         onClick={(e) => e.stopPropagation()}
@@ -37,11 +36,6 @@ export function MatchedPopup({ twin, opposite, artist, onClose }: Props) {
         <h3 id="lp-popup-title" className="text-xl font-semibold tracking-tight sm:text-2xl">
           You're matched
         </h3>
-        <p id="lp-popup-desc" className="max-w-[36ch] text-sm text-muted">
-          {opposite
-            ? 'Matched on your music taste: your closest twin and your wildcard opposite at the same concert.'
-            : 'Matched on your music taste: your closest twin at this concert.'}
-        </p>
         <div className="lp-popup__pair">
           <Peer label="Audio twin - most similar" match={twin} />
           {opposite && <Peer label="Wildcard - least similar" match={opposite} />}
