@@ -76,6 +76,41 @@
   font-size: 15px;
   color: rgb(255 255 255 / 0.72);
 }
+.lp-range {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 36rem;
+  margin-top: 0.75rem;
+  padding-top: 1rem;
+  font-size: 12px;
+  color: var(--lp-text);
+}
+.lp-range::before {
+  content: '';
+  position: absolute;
+  inset: 4px 0 auto;
+  height: 1px;
+  background: linear-gradient(90deg, var(--lp-accent), var(--lp-muted));
+}
+.lp-range span::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+}
+.lp-range span:first-child::before {
+  left: 0;
+  background: var(--lp-accent);
+}
+.lp-range span:last-child::before {
+  right: 0;
+  border: 1px dashed var(--lp-text);
+  background: var(--lp-surface);
+}
 
 /* Persona switcher */
 .lp-switch {
