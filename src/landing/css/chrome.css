@@ -1,0 +1,185 @@
+/* Page frame: top bar, section bands, liner type and the fixed "now matching" player bar. */
+
+.lp {
+  --lp-player-h: 64px;
+  padding-bottom: calc(var(--lp-player-h) + env(safe-area-inset-bottom) + 2rem);
+}
+@media (max-width: 639px) {
+  .lp {
+    --lp-player-h: 56px;
+  }
+}
+html {
+  scroll-padding-top: 56px;
+  scroll-padding-bottom: 72px;
+}
+
+/* Top bar */
+.lp-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: 48px;
+  padding-inline: 1rem;
+  border-bottom: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+.lp-wordmark {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.lp-wordmark__n {
+  display: inline-block;
+  margin-left: 1px;
+  padding: 2px 3px 1px;
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+}
+.lp-topbar__mock {
+  flex: none;
+}
+@media (max-width: 389px) {
+  .lp-wordmark {
+    font-size: 16px;
+  }
+}
+
+/* Section bands: liner kicker, then a display title sitting on a slab. */
+.lp-band {
+  position: relative;
+  display: grid;
+  gap: 1.25rem;
+  min-width: 0;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--color-line);
+}
+.lp-band__head {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.lp-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+.lp-band__title {
+  position: relative;
+  padding: 0.1em 0.35em 0.02em;
+  font-family: var(--font-display);
+  font-size: var(--text-d2);
+  font-weight: 400;
+  line-height: 0.95;
+  text-transform: uppercase;
+  color: var(--color-accent-fg);
+}
+.lp-slab {
+  position: absolute;
+  inset: 0;
+  transform: skewX(var(--slant));
+  transform-origin: 0 50%;
+  background: var(--color-accent);
+}
+
+/* MX-04: a slanted slab that crosses the band on a persona switch; fx moves it, it is hidden at rest. */
+.lp-sweep-clip {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lp-sweep {
+  position: absolute;
+  inset: 0 -10%;
+  z-index: 5;
+  visibility: hidden;
+  pointer-events: none;
+  transform: skewX(var(--slant));
+  background: var(--color-fg);
+}
+
+/* Player bar: solid raised surface, never blurred; sits under the popup (z 50). */
+.lp-player {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 40;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--color-line-strong);
+  background: var(--color-surface-2);
+}
+.lp-player__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  max-width: 1280px;
+  height: var(--lp-player-h);
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+.lp-player__now {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.lp-player__cover {
+  flex: none;
+  display: block;
+  width: 40px;
+  height: 40px;
+  background: var(--color-surface-1);
+}
+.lp-player__artist {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lp-player .fx-eq {
+  flex: none;
+}
+.lp-player__range {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+.lp-player__pct {
+  font-family: var(--font-display);
+  font-size: 20px;
+  line-height: 1;
+}
+.lp-player__pct--twin {
+  color: var(--color-accent);
+}
+.lp-player__pct--wild {
+  color: var(--lp-wild);
+}
+.lp-player__rule {
+  width: 3rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--color-accent), var(--lp-wild));
+}
+@media (max-width: 639px) {
+  .lp-player__inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.75rem;
+  }
+  .lp-player__range {
+    display: none;
+  }
+}

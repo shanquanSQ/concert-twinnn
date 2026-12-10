@@ -2,6 +2,7 @@
    transitions anything but colours (see #8 section 1.3). */
 @import './css/base.css';
 @import './css/hero.css';
+@import './css/chrome.css';
 @import './css/you.css';
 @import './css/concert.css';
 @import './css/match.css';

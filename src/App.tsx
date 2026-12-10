@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, useSyncExternalStore } from 'react'
 import { runWithButton } from '@/fx'
-import { Button } from '@/ui'
+import { Button, Sticker } from '@/ui'
 import { LandingPage } from './landing/LandingPage'
 import { authAvailable, signInAs, signOut, useSession } from './lib/auth'
 import { isMockData, subscribeMockData } from './lib/data'
@@ -23,12 +23,12 @@ export function App() {
 
   return (
     <div className="min-h-dvh bg-bg text-fg">
-      <header className="sticky top-0 z-10 flex h-12 items-center border-b border-line bg-bg/90 px-5">
-        <span className="text-sm font-semibold tracking-tight">
-          concert-twin<span className="text-faint">nnn</span>
+      <header className="lp-topbar">
+        <span className="lp-wordmark">
+          CONCERT-TWI<span className="lp-wordmark__n">NNNN</span>
         </span>
-        <div className="ml-auto flex min-w-0 items-center gap-2">
-          {mocked && <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">mock data</span>}
+        <div className="ml-auto flex min-w-0 items-center gap-3">
+          {mocked && <Sticker className="lp-topbar__mock">Mock data</Sticker>}
           <AuthButton viewed={viewed} />
         </div>
       </header>

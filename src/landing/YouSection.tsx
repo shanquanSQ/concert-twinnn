@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent, type CSSProperties } from 'react'
 import type { Session } from '@/lib/auth'
 import { AVATAR_ACCEPT, uploadAvatar } from '@/lib/profile'
 import type { Persona } from '@/lib/types'
@@ -16,13 +16,33 @@ type Props = {
   onProfileChanged: () => void
 }
 
+const SLEEVE = 160
+
 export function YouSection({ personas, me, session, onSwitch, onProfileChanged }: Props) {
   const own = !!me && session?.handle === me.handle
   const label = session ? 'Logged in as' : 'Viewing as'
   return (
-    <div className="grid gap-5 lg:grid-cols-[300px_1fr]">
-      <div className="grid content-start gap-4">
-        <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={label}>
+    <div className="lp-you">
+      <div className="lp-you__col" data-fx-item>
+        {me ? (
+          <div className="grid justify-items-start gap-3">
+            {own ? (
+              <AvatarUpload key={me.handle} me={me} onProfileChanged={onProfileChanged} />
+            ) : (
+              <span className="lp-sleeve lp-you__sleeve">
+                <Avatar handle={me.handle} name={me.displayName} size={SLEEVE} src={me.avatarUrl} />
+              </span>
+            )}
+            <div className="min-w-0 max-w-full">
+              <h3 className="lp-you__name">{me.displayName}</h3>
+              <p className="lp-label">{me.city}</p>
+            </div>
+          </div>
+        ) : (
+          <Skeleton className="lp-you__sleeve h-40 w-40" />
+        )}
+
+        <div className="lp-tabs" role="radiogroup" aria-label={label}>
           <span className="lp-label w-full">{label}</span>
           {personas?.map((p) => (
             <button
@@ -35,29 +55,28 @@ export function YouSection({ personas, me, session, onSwitch, onProfileChanged }
               className="lp-switch"
               onClick={() => onSwitch(p.handle)}
             >
-              {p.displayName.split(' ')[0]}
+              <span className="relative">{p.displayName.split(' ')[0]}</span>
             </button>
           ))}
         </div>
+      </div>
 
+      <div className="lp-you__col" data-fx-item>
         {me ? (
-          <div className="flex items-center gap-4">
-            {own ? (
-              <AvatarUpload key={me.handle} me={me} onProfileChanged={onProfileChanged} />
-            ) : (
-              <Avatar handle={me.handle} name={me.displayName} size={64} src={me.avatarUrl} />
-            )}
-            <div className="min-w-0">
-              <h2 className="truncate text-xl font-semibold">{me.displayName}</h2>
-              <p className="text-sm text-muted">{me.city}</p>
-            </div>
-          </div>
-        ) : (
-          <Skeleton className="h-16 w-full" />
-        )}
-
-        {me && (
           <>
+            <div>
+              <h4 className="lp-label mb-2">Top artists</h4>
+              <ol className="lp-tracklist">
+                {me.topArtists.map((a, i) => (
+                  <li key={a} className="lp-track-row">
+                    <span className="lp-track-row__n">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="truncate">{a}</span>
+                    <i className="lp-track-row__rule" aria-hidden />
+                    <i className="lp-track-row__rank" style={{ '--r': Math.max(1, 5 - i) / 5 } as CSSProperties} aria-hidden />
+                  </li>
+                ))}
+              </ol>
+            </div>
             <div>
               <h4 className="lp-label mb-2">Top genres</h4>
               <div className="flex flex-wrap gap-1.5">
@@ -66,23 +85,14 @@ export function YouSection({ personas, me, session, onSwitch, onProfileChanged }
                 ))}
               </div>
             </div>
-            <div>
-              <h4 className="lp-label mb-2">Top artists</h4>
-              <ol className="grid gap-1 text-sm">
-                {me.topArtists.map((a, i) => (
-                  <li key={a} className="flex gap-2">
-                    <span className="w-4 tabular-nums text-muted">{i + 1}</span>
-                    {a}
-                  </li>
-                ))}
-              </ol>
-            </div>
           </>
+        ) : (
+          <Skeleton className="h-48 w-full" />
         )}
       </div>
 
-      <div>
-        <h3 className="mb-3 font-semibold">Your taste</h3>
+      <div className="lp-you__col" data-fx-item>
+        <h4 className="lp-label">Taste profile</h4>
         {me ? (
           // The key includes the values so the bars also morph after a re-sync.
           <TasteBars dims={me.dims} vectorKey={`${me.handle}:${me.dims.map((d) => d.value).join()}`} />
@@ -119,14 +129,17 @@ function AvatarUpload({ me, onProfileChanged }: { me: Persona; onProfileChanged:
         aria-label="Upload avatar"
         title="Upload avatar"
         disabled={busy}
-        className="rounded-full disabled:opacity-50"
+        className="lp-sleeve lp-you__sleeve lp-you__upload disabled:opacity-50"
         onClick={() => input.current?.click()}
       >
-        <Avatar handle={me.handle} name={me.displayName} size={64} src={me.avatarUrl} />
+        <Avatar handle={me.handle} name={me.displayName} size={SLEEVE} src={me.avatarUrl} />
+        <span className="lp-you__upload-tag" aria-hidden>
+          Change
+        </span>
       </button>
       <input ref={input} type="file" accept={AVATAR_ACCEPT} hidden onChange={upload} />
       {error && (
-        <p role="alert" className="lp-error max-w-32 text-xs">
+        <p role="alert" className="lp-error max-w-40 text-xs">
           {error}
         </p>
       )}

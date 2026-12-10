@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react
 import type { Concert, Match, Persona } from '@/lib/types'
 import { STARTERS, getMatches, getPersona, joinConcert, leaveConcert, listConcerts, listPersonas, myConcerts } from '@/lib/data'
 import { getSession, signInAs, useSession } from '@/lib/auth'
-import { isReduced, resetRevealed, runWithButton, useEnter } from '@/fx'
+import { cutIn, isReduced, resetRevealed, runWithButton, sweep, useEnter } from '@/fx'
 import { Button } from '@/ui'
 import { ConcertPicker } from './ConcertPicker'
 import { Hero } from './Hero'
 import { MatchReveal, type MatchesState } from './MatchReveal'
+import { PlayerBar } from './PlayerBar'
 import { YouSection } from './YouSection'
 import { bestFit, revealKey } from './format'
 import './landing.css'
@@ -29,6 +30,7 @@ type Props = { onViewed?: (persona: Persona | undefined) => void }
 export function LandingPage({ onViewed }: Props) {
   const session = useSession()
   const root = useRef<HTMLDivElement>(null)
+  const youBand = useRef<HTMLElement>(null)
   const initial = useRef(AS ?? getSession()?.handle ?? DEFAULT_HANDLE).current
   const current = useRef(initial)
   const signingIn = useRef<Promise<void>>(Promise.resolve())
@@ -179,13 +181,19 @@ export function LandingPage({ onViewed }: Props) {
     const slug = picked
     const key = revealKey(h, slug)
     const write = loggedIn && !mineList.some((m) => m.slug === slug)
-    runWithButton(e.currentTarget, async () => {
-      if (write) {
-        await joinConcert(slug)
-        markGoing(h, slug, true)
-      }
-      return getMatches(h, slug)
-    }).then(
+    const artist = concertList?.find((c) => c.slug === slug)?.artistName ?? ''
+    runWithButton(e.currentTarget, () =>
+      cutIn(
+        `LOCKED IN · ${artist}`.toUpperCase(),
+        (async () => {
+          if (write) {
+            await joinConcert(slug)
+            markGoing(h, slug, true)
+          }
+          return getMatches(h, slug)
+        })(),
+      ),
+    ).then(
       (list) => {
         if (current.current !== h) return
         setGoing(slug)
@@ -235,10 +243,25 @@ export function LandingPage({ onViewed }: Props) {
     }
   }
 
+  // The persona swap lands at the sweep's midpoint (MX-04); logged in, the session change triggers the swap.
   const onSwitch = (h: string) => {
     if (h === handle) return
-    if (session) signInAs(h).catch((e) => console.warn('Login failed', e))
-    else loadPersona(h)
+    if (session) {
+      if (youBand.current) sweep(youBand.current)
+      signInAs(h).catch((e) => console.warn('Login failed', e))
+      return
+    }
+    let swapped = false
+    const swap = () => {
+      if (swapped) return
+      swapped = true
+      loadPersona(h)
+    }
+    const tl = youBand.current ? sweep(youBand.current) : null
+    if (tl && tl.progress() < 1 && tl.duration() > 0.18) {
+      tl.call(swap, undefined, 0.18)
+      tl.eventCallback('onInterrupt', swap)
+    } else swap()
   }
 
   const onProfileChanged = () => {
@@ -268,19 +291,23 @@ export function LandingPage({ onViewed }: Props) {
   const concertList = concerts?.handle === handle ? concerts.list : null
   const goingConcert = concertList?.find((c) => c.slug === going)
   const pickedMine = mineList.find((m) => m.slug === picked)
+  const pickedConcert = concertList?.find((c) => c.slug === picked)
+  // The player bar offers Replay once the picked concert's matches are live and nothing is left to save.
+  const pickedLive = armed && !!picked && going === picked && matches?.key === revealKey(handle, picked) && matches.status === 'ready'
 
   useEffect(() => onViewed?.(me), [me, onViewed])
 
   return (
-    <div ref={root} className="lp mx-auto grid w-full grid-cols-1 max-w-[1280px] gap-6 overflow-x-clip px-4 py-6 sm:px-6">
+    <div ref={root} className="lp mx-auto grid w-full grid-cols-1 max-w-[1280px] gap-10 overflow-x-clip px-4 py-6 sm:px-6">
       <div data-fx-enter>
         <Hero />
       </div>
 
-      <section data-fx-enter className="rounded-lg border border-line bg-surface-1 p-5" aria-labelledby="lp-you">
-        <h2 id="lp-you" className="lp-section-title">
-          You
-        </h2>
+      <section ref={youBand} data-fx-enter className="lp-band" aria-labelledby="lp-you">
+        <span className="lp-sweep-clip" aria-hidden>
+          <i data-fx-part="sweep" className="lp-sweep" />
+        </span>
+        <BandHead id="lp-you" side="Side A" title="Your taste" />
         {personasError ? (
           <div role="alert" className="lp-error flex items-center gap-3 text-sm">
             Couldn't load personas.
@@ -293,10 +320,8 @@ export function LandingPage({ onViewed }: Props) {
         )}
       </section>
 
-      <section data-fx-enter className="rounded-lg border border-line bg-surface-1 p-5" aria-labelledby="lp-concert">
-        <h2 id="lp-concert" className="lp-section-title">
-          Your concert
-        </h2>
+      <section data-fx-enter className="lp-band" aria-labelledby="lp-concert">
+        <BandHead id="lp-concert" side="Side B" title="Pick your show" />
         <ConcertPicker
           concerts={concertList}
           query={query}
@@ -321,6 +346,26 @@ export function LandingPage({ onViewed }: Props) {
           onSayHi={onSayHi}
         />
       </div>
+
+      <PlayerBar
+        concert={pickedConcert}
+        matches={pickedLive ? matches : null}
+        replay={pickedLive && (!loggedIn || !!pickedMine)}
+        onGo={onGo}
+        onReplay={onReplay}
+      />
     </div>
+  )
+}
+
+function BandHead({ id, side, title }: { id: string; side: string; title: string }) {
+  return (
+    <header className="lp-band__head">
+      <p className="lp-kicker">{side}</p>
+      <h2 id={id} className="lp-band__title">
+        <span data-fx-part="slab" className="lp-slab" aria-hidden />
+        <span className="relative">{title}</span>
+      </h2>
+    </header>
   )
 }

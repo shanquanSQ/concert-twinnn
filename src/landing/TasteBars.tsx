@@ -19,20 +19,20 @@ export function TasteBars({ dims, vectorKey }: { dims: TasteDim[]; vectorKey: st
   )
 
   return (
-    <div ref={root} className="grid gap-5 sm:grid-cols-2">
+    <div ref={root} className="lp-eq">
       {GROUPS.map((g) => (
         <div key={g.key}>
-          <h4 className="lp-label mb-2">{g.title}</h4>
-          <ul className="grid gap-1.5">
+          <h5 className="lp-eq__group">{g.title}</h5>
+          <ul className="grid gap-2">
             {dims
               .filter((d) => d.group === g.key)
               .map((d) => {
                 const pct = Math.round(d.value * 100)
                 return (
-                  <li key={d.key} className="grid grid-cols-[7.5rem_1fr_3ch] items-center gap-3 text-sm">
-                    <span className="truncate text-muted">{d.label}</span>
-                    <span className="lp-track lp-track--signed">
-                      <i className="fx-bar" data-fx-bar style={{ '--v': d.value } as CSSProperties} />
+                  <li key={d.key} className="lp-eq__row">
+                    <span className="lp-label truncate">{d.label}</span>
+                    <span className="lp-track lp-track--signed lp-eq__track">
+                      <i className="fx-bar" data-fx-bar data-neg={d.value < 0 ? '' : undefined} style={{ '--v': d.value } as CSSProperties} />
                     </span>
                     <span className="fx-num" data-fx-num={pct}>
                       {signed(pct)}
