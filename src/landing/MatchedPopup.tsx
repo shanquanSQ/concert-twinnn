@@ -4,17 +4,16 @@ import type { Match } from '@/lib/types'
 import { pop, show, useGSAP } from '@/fx'
 import { Avatar, Button } from '@/ui'
 
-type Props = { twin: Match; artist: string; onClose: () => void }
+type Props = { twin: Match; opposite: Match | undefined; artist: string; onClose: () => void }
 
 /** "You're matched" moment. Portaled to <body> and fixed to the bottom of the viewport, so it shows wherever the user is scrolled without covering the hero title. */
-export function MatchedPopup({ twin, artist, onClose }: Props) {
+export function MatchedPopup({ twin, opposite, artist, onClose }: Props) {
   const card = useRef<HTMLDivElement>(null)
-  const pct = useRef<HTMLSpanElement>(null)
 
   useGSAP(() => {
     if (!card.current) return
     show(card.current, { y: 12 })
-    if (pct.current) pop(pct.current)
+    card.current.querySelectorAll<HTMLElement>('[data-pct]').forEach((el) => pop(el))
   })
 
   useEffect(() => {
@@ -31,6 +30,7 @@ export function MatchedPopup({ twin, artist, onClose }: Props) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="lp-popup-title"
+        aria-describedby="lp-popup-desc"
         tabIndex={-1}
         className="lp-popup__card"
         onClick={(e) => e.stopPropagation()}
@@ -39,17 +39,31 @@ export function MatchedPopup({ twin, artist, onClose }: Props) {
         <h3 id="lp-popup-title" className="text-2xl font-extrabold tracking-tight">
           You're matched
         </h3>
-        <Avatar handle={twin.handle} name={twin.displayName} size={72} />
-        <p className="text-lg font-semibold">{twin.displayName}</p>
-        <p className="text-sm text-muted">
-          Your #1 audio twin ·{' '}
-          <span ref={pct} className="inline-block font-semibold text-accent">
-            {twin.matchPct}% match
-          </span>
+        <p id="lp-popup-desc" className="text-sm text-muted">
+          {opposite
+            ? 'Matched on your music taste: your closest twin and your wildcard opposite at the same concert.'
+            : 'Matched on your music taste: your closest twin at this concert.'}
         </p>
+        <div className="lp-popup__pair">
+          <Peer label="Audio twin - most similar" match={twin} />
+          {opposite && <Peer label="Wildcard - least similar" match={opposite} />}
+        </div>
         <Button onClick={onClose}>Say hi</Button>
       </div>
     </div>,
     document.body,
+  )
+}
+
+function Peer({ label, match }: { label: string; match: Match }) {
+  return (
+    <div className="lp-popup__peer" data-kind={match.kind}>
+      <p className="lp-label">{label}</p>
+      <Avatar handle={match.handle} name={match.displayName} size={56} />
+      <p className="w-full truncate font-semibold">{match.displayName}</p>
+      <p data-pct className="text-sm font-semibold text-accent">
+        {match.matchPct}% match
+      </p>
+    </div>
   )
 }

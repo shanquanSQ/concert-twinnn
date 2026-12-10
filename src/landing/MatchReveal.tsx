@@ -159,7 +159,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
         </article>
       </section>
       {showPopup && concert && (
-        <MatchedPopup twin={twins[0]} artist={concert.artistName} onClose={() => setClosedRun(runId)} />
+        <MatchedPopup twin={twins[0]} opposite={opposite} artist={concert.artistName} onClose={() => setClosedRun(runId)} />
       )}
     </div>
   )

@@ -326,8 +326,8 @@
   display: grid;
   justify-items: center;
   gap: 0.6rem;
-  width: min(22rem, calc(100% - 2rem));
-  padding: 1.75rem 1.5rem;
+  width: min(22rem, 100%);
+  padding: 1.25rem 1rem;
   text-align: center;
   border-radius: 16px;
   border: 1px solid var(--lp-accent);
@@ -336,4 +336,25 @@
 }
 .lp-popup__card:focus {
   outline: none;
+}
+.lp-popup__pair {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  width: 100%;
+}
+.lp-popup__peer {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.35rem;
+  padding: 0.75rem 0.5rem;
+  border-radius: 12px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-2);
+}
+.lp-popup__peer[data-kind='opposite'] {
+  border-style: dashed;
+  border-color: var(--lp-accent);
 }
