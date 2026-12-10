@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import type { Concert, Match, Persona } from '@/lib/types'
+import { useSession } from '@/lib/auth'
+import { clearUnread, useInbox, type ThreadRef } from '@/chat/inbox'
+import { InboxStrip, usePeerName } from '@/chat/InboxStrip'
+import { LiveChat } from '@/chat/LiveChat'
+import { useGoing } from '@/chat/useGoing'
 import { isReduced, revealMatches, shake, useGSAP } from '@/fx'
 import { Button, Skeleton } from '@/ui'
 import { MatchedPopup } from './MatchedPopup'
@@ -32,6 +37,10 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const [popupRun, setPopupRun] = useState<string | null>(null)
   const [picked, setPicked] = useState<{ key: string; handle: string } | null>(null)
   const [wildcard, setWildcard] = useState(true)
+  const [thread, setThread] = useState<ThreadRef | null>(null)
+  const [focus, setFocus] = useState<{ handle: string; n: number }>({ handle: '', n: 0 })
+  const [joined, setJoined] = useState(0)
+  const session = useSession()?.handle ?? null
 
   const key = matches?.key ?? ''
   const status = matches?.status ?? 'loading'
@@ -44,6 +53,10 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const locked = !live
   const isError = status === 'error'
   const runId = `${key}#${play}`
+
+  useInbox(session)
+  const going = useGoing(session, concert?.slug, `${key}#${play}#${joined}`)
+  const threadName = usePeerName(thread?.peer)
 
   useGSAP(
     () => {
@@ -72,7 +85,28 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const defaultHandle = twins[0]?.handle ?? opposite?.handle
   const selectedHandle = picked?.key === key && shown.some((m) => m.handle === picked.handle) ? picked.handle : defaultHandle
   const selected = shown.find((m) => m.handle === selectedHandle)
-  const select = (m: Match) => setPicked({ key, handle: m.handle })
+  const select = (m: Match) => {
+    setPicked({ key, handle: m.handle })
+    setThread(null)
+  }
+
+  const join = async (m: Match) => {
+    await onSayHi(m)
+    setJoined((n) => n + 1)
+  }
+
+  const sayHi = async (m: Match) => {
+    await join(m)
+    select(m)
+    setFocus((f) => ({ handle: m.handle, n: f.n + 1 }))
+  }
+
+  const openFromInbox = (ref: ThreadRef) => {
+    clearUnread()
+    const inRail = concert?.slug === ref.concertSlug && live && shown.find((m) => m.handle === ref.peer)
+    if (inRail) select(inRail)
+    else setThread(ref)
+  }
   const rowProps = (m: Match) => ({
     role: 'button',
     tabIndex: 0,
@@ -92,7 +126,8 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const showPopup = live && popupRun === runId && closedRun !== runId && twins.length > 0
 
   return (
-    <div id="lp-match" className="relative scroll-mt-14">
+    <div id="lp-match" className="relative grid scroll-mt-14 gap-3">
+      <InboxStrip onOpen={openFromInbox} />
       <section ref={root} data-fx-reveal className="lp-reveal grid gap-4 lg:grid-cols-[340px_1fr]">
         <aside data-fx-part="rail" className="rounded-lg border border-line bg-surface-1 grid content-start gap-3 p-4">
           <header data-fx-part="rail-head" className="flex items-start justify-between gap-3">
@@ -159,6 +194,17 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
         </aside>
 
         <article data-fx-part="panel" className="rounded-lg border border-line bg-surface-1 p-5">
+          {session && thread ? (
+            <LiveChat
+              key={`${thread.concertSlug}|${thread.peer}`}
+              concertSlug={thread.concertSlug}
+              peer={thread.peer}
+              name={threadName}
+              focus={1}
+              onBack={() => setThread(null)}
+            />
+          ) : (
+            <>
           {status === 'loading' && <PanelSkeleton />}
           {ready && locked && (
             <div className="grid h-full place-content-center gap-2 py-10 text-center">
@@ -173,7 +219,13 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
               concert={concert}
               chatLive={doneRun === runId}
               chatKey={`${runId}:${selected.handle}`}
+              session={session}
+              going={going}
+              onJoin={() => join(selected)}
+              focusChat={focus.handle === selected.handle ? focus.n : 0}
             />
+          )}
+            </>
           )}
         </article>
       </section>
@@ -182,7 +234,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
           twin={twins[0]}
           opposite={opposite}
           artist={concert.artistName}
-          onSayHi={() => onSayHi(twins[0])}
+          onSayHi={() => sayHi(twins[0])}
           onClose={() => setClosedRun(runId)}
         />
       )}
