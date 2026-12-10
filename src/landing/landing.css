@@ -93,6 +93,43 @@
   background: color-mix(in srgb, var(--lp-accent) 18%, transparent);
 }
 
+/* Wildcard switch */
+.lp-wild {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  border-radius: 12px;
+  border: 1px solid var(--lp-border);
+  background: var(--lp-surface-2);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+.lp-wild[aria-checked='true'] {
+  border-color: var(--lp-accent);
+}
+.lp-wild__track {
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--lp-border);
+}
+.lp-wild[aria-checked='true'] .lp-wild__track {
+  background: var(--lp-accent);
+}
+.lp-wild__knob {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #fff;
+}
+
 /* Bars and meters (markup per #8 section 3.3 / 4.2) */
 .lp-track {
   position: relative;

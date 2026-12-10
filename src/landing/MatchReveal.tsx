@@ -5,6 +5,7 @@ import { Button, Skeleton } from '@/ui'
 import { MatchedPopup } from './MatchedPopup'
 import { MatchRowBody } from './MatchRow'
 import { ProfilePanel } from './ProfilePanel'
+import { WildcardToggle } from './WildcardToggle'
 
 export type MatchesState = { key: string; status: 'loading' | 'ready' | 'error'; list: Match[] }
 
@@ -24,12 +25,14 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   const [doneRun, setDoneRun] = useState<string | null>(null)
   const [closedRun, setClosedRun] = useState<string | null>(null)
   const [picked, setPicked] = useState<{ key: string; handle: string } | null>(null)
+  const [wildcard, setWildcard] = useState(true)
 
   const key = matches?.key ?? ''
   const status = matches?.status ?? 'loading'
   const list = matches?.list ?? []
   const twins = list.filter((m) => m.kind === 'twin').sort((a, b) => a.rank - b.rank)
-  const opposite = list.find((m) => m.kind === 'opposite')
+  const opposite = wildcard ? list.find((m) => m.kind === 'opposite') : undefined
+  const shown = opposite ? [...twins, opposite] : twins
   const ready = status === 'ready' && list.length > 0
   const live = ready && armed
   const locked = !live
@@ -53,8 +56,8 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
   )
 
   const defaultHandle = twins[0]?.handle ?? opposite?.handle
-  const selectedHandle = picked?.key === key && list.some((m) => m.handle === picked.handle) ? picked.handle : defaultHandle
-  const selected = list.find((m) => m.handle === selectedHandle)
+  const selectedHandle = picked?.key === key && shown.some((m) => m.handle === picked.handle) ? picked.handle : defaultHandle
+  const selected = shown.find((m) => m.handle === selectedHandle)
   const select = (m: Match) => setPicked({ key, handle: m.handle })
   const rowProps = (m: Match) => ({
     role: 'button',
@@ -91,6 +94,8 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
               </Button>
             )}
           </header>
+
+          <WildcardToggle on={wildcard} onChange={setWildcard} />
 
           {status === 'loading' && <RailSkeleton />}
 
@@ -143,7 +148,7 @@ export function MatchReveal({ me, concert, matches, armed, play, onRetry, onRepl
           {status === 'loading' && <PanelSkeleton />}
           {ready && locked && (
             <div className="grid h-full place-content-center gap-2 py-10 text-center">
-              <p className="text-lg font-semibold">{list.length} people with your taste are going.</p>
+              <p className="text-lg font-semibold">{shown.length} people with your taste are going.</p>
               <p className="text-sm text-muted">They stay anonymous until you press "I'm going".</p>
             </div>
           )}
