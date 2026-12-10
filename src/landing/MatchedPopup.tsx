@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import type { Match } from '@/lib/types'
 import { pop, show, useGSAP } from '@/fx'
 import { Avatar, Button } from '@/ui'
 
 type Props = { twin: Match; artist: string; onClose: () => void }
 
-/** "You're matched" moment. Rendered inside the match section, so it can never cover the hero title. */
+/** "You're matched" moment. Portaled to <body> and fixed to the bottom of the viewport, so it shows wherever the user is scrolled without covering the hero title. */
 export function MatchedPopup({ twin, artist, onClose }: Props) {
   const card = useRef<HTMLDivElement>(null)
   const pct = useRef<HTMLSpanElement>(null)
@@ -23,8 +24,8 @@ export function MatchedPopup({ twin, artist, onClose }: Props) {
     return () => window.removeEventListener('keydown', onKey)
   }, [onClose])
 
-  return (
-    <div className="lp-popup" onClick={onClose}>
+  return createPortal(
+    <div className="lp lp-popup" onClick={onClose}>
       <div
         ref={card}
         role="dialog"
@@ -48,6 +49,7 @@ export function MatchedPopup({ twin, artist, onClose }: Props) {
         </p>
         <Button onClick={onClose}>Say hi</Button>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
