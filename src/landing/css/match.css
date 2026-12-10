@@ -150,7 +150,7 @@
 
 .lp-rowbody {
   display: grid;
-  grid-template-columns: 2.25rem auto minmax(0, 1fr) 5.25rem;
+  grid-template-columns: 2.25rem auto minmax(0, 1fr) 5.75rem;
   align-items: center;
   gap: 0.75rem;
 }
@@ -162,6 +162,10 @@
 .lp-rowbody__sleeve {
   position: relative;
   display: block;
+}
+.lp-rowbody__sleeve .lp-avatar > span,
+.lp-rowbody__sleeve img {
+  border-radius: 0;
 }
 .lp-rowbody__who {
   display: grid;
@@ -187,7 +191,7 @@
 }
 @media (max-width: 480px) {
   .lp-rowbody {
-    grid-template-columns: 1.75rem auto minmax(0, 1fr) 4rem;
+    grid-template-columns: 1.75rem auto minmax(0, 1fr) 4.75rem;
     gap: 0.5rem;
   }
   .lp-rowbody__chips {
@@ -210,7 +214,7 @@
   background: var(--color-bg);
 }
 .lp-row--featured .lp-rowbody {
-  grid-template-columns: 2.75rem auto minmax(0, 1fr) 6.5rem;
+  grid-template-columns: 2.75rem auto minmax(0, 1fr) 8rem;
 }
 .lp-row--featured .lp-rowbody__rank,
 .lp-row--featured .lp-label {
@@ -246,13 +250,20 @@
 }
 @media (max-width: 480px) {
   .lp-row--featured .lp-rowbody {
-    grid-template-columns: 2rem auto minmax(0, 1fr) 5rem;
+    grid-template-columns: 2rem auto minmax(0, 1fr) 6rem;
   }
   .lp-row--featured .lp-rowbody__pct {
     font-size: 36px;
   }
 }
 
+/* On a signal or wild field a same-tone sticker would vanish, so stickers there are ink. */
+.lp-row--featured .lp-sticker-hook > span,
+.lp-bside .lp-sticker-hook > span,
+.lp-pop__body .lp-sticker-hook > span {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
 .lp-row__sticker {
   position: absolute;
   z-index: 2;
@@ -260,7 +271,14 @@
   right: 0.75rem;
   pointer-events: none;
 }
-.lp-bside .lp-row__sticker {
+.lp-bside /* On a signal or wild field a same-tone sticker would vanish, so stickers there are ink. */
+.lp-row--featured .lp-sticker-hook > span,
+.lp-bside .lp-sticker-hook > span,
+.lp-pop__body .lp-sticker-hook > span {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+.lp-row__sticker {
   top: 0.4rem;
 }
 .lp-glow {
