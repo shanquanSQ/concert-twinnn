@@ -25,7 +25,7 @@ export function App() {
     <div className="min-h-dvh bg-bg text-fg">
       <header className="lp-topbar">
         <span className="lp-wordmark">
-          CONCERT-TWI<span className="lp-wordmark__n">NNNN</span>
+          CONCERT-<span className="lp-wordmark__twin">TWIN</span>
         </span>
         <div className="ml-auto flex min-w-0 items-center gap-3">
           {mocked && <Sticker className="lp-topbar__mock">Mock data</Sticker>}
