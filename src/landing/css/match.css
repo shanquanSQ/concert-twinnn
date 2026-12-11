@@ -33,22 +33,9 @@
   gap: 0.75rem;
 }
 .lp-rail__title {
-  position: relative;
-  display: inline-block;
-  margin-top: 0.35rem;
-  /* Even side padding and a little leading: the skewed slab's top-left corner sits inward, so a wrapped title needs room. */
-  padding: 0.3rem 0.9rem 0.2rem;
-  font-size: var(--text-d2);
+  font-size: 2rem;
   line-height: 0.95;
-  color: var(--color-bg);
   overflow-wrap: anywhere;
-}
-.lp-rail__slab {
-  position: absolute;
-  inset: 0;
-  transform-origin: 0 50%;
-  transform: skewX(var(--slant));
-  background: var(--color-fg);
 }
 .lp-rail__tools {
   display: flex;

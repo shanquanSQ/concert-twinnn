@@ -336,8 +336,9 @@ export function LandingPage({ onViewed }: Props) {
         />
       </section>
 
-      {/* No data-fx-enter: the chart slam (MX-08) is this section's entrance; a slash-in would tween the same header. */}
-      <div>
+      <section id="lp-match" className="lp-band scroll-mt-14" aria-labelledby="lp-twins">
+        {/* data-fx-enter on the head only: the chart slam (MX-08) is the body's entrance. */}
+        <BandHead id="lp-twins" side="Side C" title="Your audio twins" enter />
         <MatchReveal
           me={me}
           concert={goingConcert}
@@ -350,7 +351,7 @@ export function LandingPage({ onViewed }: Props) {
           onReplay={onReplay}
           onSayHi={onSayHi}
         />
-      </div>
+      </section>
 
       <PlayerBar
         concert={pickedConcert}
@@ -363,9 +364,9 @@ export function LandingPage({ onViewed }: Props) {
   )
 }
 
-function BandHead({ id, side, title }: { id: string; side: string; title: string }) {
+function BandHead({ id, side, title, enter }: { id: string; side: string; title: string; enter?: boolean }) {
   return (
-    <header className="lp-band__head">
+    <header className="lp-band__head" data-fx-enter={enter || undefined}>
       <p className="lp-kicker">{side}</p>
       <h2 id={id} className="lp-band__title">
         <span data-fx-part="slab" className="lp-slab" aria-hidden />

@@ -170,17 +170,13 @@ export function MatchReveal({ me, concert, matches, armed, play, summon, onArm, 
   }
 
   return (
-    <div id="lp-match" className="relative grid scroll-mt-14 gap-3">
+    <div className="relative grid gap-3">
       <InboxStrip onOpen={openFromInbox} />
       <section ref={root} data-fx-reveal className="lp-reveal lp-chart scroll-mt-14">
         <aside data-fx-part="rail" className="lp-rail">
           <header data-fx-part="rail-head" className="lp-rail__head">
             <div className="min-w-0">
-              <p className="lp-label">Matched audio twin</p>
-              <h2 className="lp-rail__title lp-display">
-                <i data-fx-part="slab" className="lp-rail__slab" aria-hidden />
-                <span className="relative">Your audio twins at {concert?.artistName ?? '…'}</span>
-              </h2>
+              <h3 className="lp-rail__title lp-display">At {concert?.artistName ?? '…'}</h3>
             </div>
             <div className="lp-rail__tools">
               <WildcardToggle on={wildcard} onChange={setWildcard} />
