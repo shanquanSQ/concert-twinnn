@@ -22,6 +22,8 @@ const timeFmt = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-d
 
 export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, going, onGo, onLeave }: Props) {
   const shown = concerts?.filter((c) => matchesQuery(c, query)) ?? []
+  const artist = concerts?.find((c) => c.slug === selected)?.artistName
+  const isGoing = !!selected && going.includes(selected)
 
   const pick = (el: HTMLElement, slug: string) => {
     if (slug !== selected) {
@@ -98,8 +100,9 @@ export function ConcertPicker({ concerts, query, onQuery, selected, onSelect, go
       )}
 
       <div className="flex flex-wrap gap-2">
-        <Button variant="primary" onClick={onGo} disabled={!selected}>
-          {selected && going.includes(selected) ? 'Going' : "I'm going"}
+        <Button variant="primary" className="lp-go" onClick={onGo} disabled={!selected}>
+          {isGoing ? 'Going' : "I'm going"}
+          {artist && ` to ${artist}`}
         </Button>
         {onLeave && (
           <Button variant="ghost" onClick={onLeave}>

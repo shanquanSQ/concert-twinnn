@@ -98,3 +98,13 @@
   text-transform: uppercase;
   color: var(--color-fg);
 }
+
+/* Full-row action naming the selected show; wraps instead of clipping a long artist name. */
+.lp-go {
+  flex: 1;
+  height: auto;
+  min-height: 3rem;
+  padding-block: 0.5rem;
+  font-size: 20px;
+  text-align: center;
+}
