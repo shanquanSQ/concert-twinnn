@@ -40,7 +40,7 @@ export function LiveChat({ concertSlug, peer, name, focus = 0, onBack }: Props) 
 
   return (
     <div className="lp-chat">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h4 className="lp-label min-w-0 truncate">Chat with {name}</h4>
         <div className="flex shrink-0 items-center gap-2">
           {onBack && (
@@ -57,7 +57,7 @@ export function LiveChat({ concertSlug, peer, name, focus = 0, onBack }: Props) 
         <div className="lp-chat__list">
           {thread.status === 'error' && <p className="text-sm text-muted">Couldn't load earlier messages.</p>}
           {thread.status === 'ready' && thread.bubbles.length === 0 && (
-            <p className="text-sm text-muted">No messages yet. Say hi to {name}.</p>
+            <p className="m-auto text-center text-sm text-muted">No messages yet. Say hi to {name}.</p>
           )}
           {thread.bubbles.map((b) => (
             <div
