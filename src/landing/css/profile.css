@@ -48,7 +48,7 @@
   .lp-release__sleeve > span {
     width: 96px !important;
     height: 96px !important;
-    font-size: 34px !important;
+    font-size: 40px !important;
   }
 }
 
@@ -124,6 +124,7 @@
 .lp-chat__list {
   display: flex;
   flex-direction: column;
+  min-height: 100%;
   gap: 0.4rem;
   padding-bottom: 16px;
 }

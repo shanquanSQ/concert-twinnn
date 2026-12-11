@@ -49,7 +49,7 @@
   display: grid;
   justify-items: center;
   margin-top: -33%;
-  padding: 2.5rem 1rem calc(var(--cut) + clamp(1rem, 3vw, 2rem));
+  padding: 2.5rem 1rem calc(var(--cut) + 0.25rem);
   text-align: center;
   background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--color-bg) 78%, transparent) 2.5rem, var(--color-bg) 85%);
 }

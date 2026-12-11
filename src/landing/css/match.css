@@ -271,14 +271,7 @@
   right: 0.75rem;
   pointer-events: none;
 }
-.lp-bside /* On a signal or wild field a same-tone sticker would vanish, so stickers there are ink. */
-.lp-row--featured .lp-sticker-hook > span,
-.lp-bside .lp-sticker-hook > span,
-.lp-pop__body .lp-sticker-hook > span {
-  background: var(--color-bg);
-  color: var(--color-fg);
-}
-.lp-row__sticker {
+.lp-bside .lp-row__sticker {
   top: 0.4rem;
 }
 .lp-glow {

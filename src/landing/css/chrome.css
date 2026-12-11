@@ -24,7 +24,7 @@ html {
   align-items: center;
   gap: 0.75rem;
   height: 48px;
-  padding-inline: 1rem;
+  padding-inline: max(1rem, calc((100% - 1280px) / 2 + 1rem));
   border-bottom: 1px solid var(--color-line);
   background: var(--color-bg);
 }
@@ -51,6 +51,11 @@ html {
   z-index: -1;
   transform: skewX(var(--slant));
   background: var(--color-accent);
+}
+@media (min-width: 640px) {
+  .lp-topbar {
+    padding-inline: max(1.5rem, calc((100% - 1280px) / 2 + 1.5rem));
+  }
 }
 .lp-topbar__mock {
   flex: none;
@@ -221,5 +226,14 @@ html {
   }
   .lp-player__range {
     display: none;
+  }
+}
+/* From 640 px the button and the player bar line up with the page column's gutter. */
+@media (min-width: 640px) {
+  .lp-fab {
+    right: max(1.5rem, calc((100% - 1280px) / 2 + 1.5rem));
+  }
+  .lp-player__inner {
+    padding-inline: 1.5rem;
   }
 }

@@ -25,7 +25,7 @@ export function YouSection({ personas, me, session, onSwitch, onProfileChanged }
     <div className="lp-you">
       <div className="lp-you__col" data-fx-item>
         {me ? (
-          <div className="grid justify-items-start gap-3">
+          <div className="lp-you__id">
             {own ? (
               <AvatarUpload key={me.handle} me={me} onProfileChanged={onProfileChanged} />
             ) : (
